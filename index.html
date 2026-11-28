@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un Café, un Pastel y una Canción para Amayrani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- Librerías ligeras. La página sigue funcionando si alguna no carga. -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<style>
+/* ===== Base ===== */
+:root{--crema:#FDF8F5;--cafe:#4A3525;--caramelo:#D4A373;--rosa:#E5989B;--sombra:0 14px 34px rgba(74,53,37,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--crema);color:var(--cafe);font:400 1rem/1.65 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:hidden}
+body.bloqueado{overflow:hidden}
+/* Textura de papel algodón */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.09;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;line-height:1.2}
+h1{font-size:clamp(2rem,6vw,3.8rem)}
+h2{font-size:clamp(1.7rem,5vw,2.6rem);text-align:center}
+.mano{font-family:'Caveat',cursive;font-size:1.45rem}
+section{min-height:100vh;padding:5rem 1.25rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem}
+.boton{font:700 1rem 'Plus Jakarta Sans',sans-serif;background:var(--cafe);color:var(--crema);border:0;border-radius:99px;padding:.9rem 1.8rem;cursor:pointer;box-shadow:var(--sombra);transition:transform .25s,box-shadow .25s}
+.boton:hover{transform:translateY(-3px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rosa);outline-offset:3px}
+
+/* ===== Comanda (precarga) ===== */
+#comanda{position:fixed;inset:0;z-index:90;background:var(--crema);display:grid;place-items:center;padding:1.25rem;overflow:auto;transition:opacity .7s,visibility .7s}
+#comanda.oculta{opacity:0;visibility:hidden}
+.ticket{background:#fffdfb;width:min(340px,100%);padding:2rem 1.5rem;text-align:center;filter:drop-shadow(0 12px 22px rgba(74,53,37,.2));
+--d:12px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--d) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--d) 100%}
+.ticket hr{border:0;border-top:2px dashed var(--caramelo);margin:1.1rem 0}
+
+/* ===== Bienvenida ===== */
+.taza{width:130px}
+.vapor{animation:vapor 3s ease-in-out infinite;opacity:0}
+.vapor:nth-of-type(2){animation-delay:1s}.vapor:nth-of-type(3){animation-delay:2s}
+@keyframes vapor{0%{opacity:0;transform:translateY(8px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+
+/* ===== Receta ===== */
+.ficha{width:min(640px,100%);background:#fffdf9 repeating-linear-gradient(transparent 0 31px,rgba(212,163,115,.28) 31px 32px);border:1px solid var(--caramelo);border-radius:8px;padding:2rem 1.25rem 2rem 2.8rem;position:relative;box-shadow:var(--sombra)}
+.ficha::before{content:"";position:absolute;left:1.7rem;top:0;bottom:0;width:2px;background:rgba(229,152,155,.6)}
+.ficha h3{margin:.8rem 0}
+.ficha label{display:flex;gap:.7rem;align-items:flex-start;padding:.35rem 0;cursor:pointer}
+.ficha input{width:20px;height:20px;margin-top:.2rem;accent-color:var(--rosa);flex:none}
+.ficha input:checked+span{text-decoration:line-through;opacity:.6}
+.dedicatoria{background:rgba(229,152,155,.16);border-left:4px solid var(--rosa);padding:1rem;border-radius:6px}
+.dedicatoria p+p{margin-top:.6rem}
+
+/* ===== Rocola ===== */
+.rocola{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;width:min(1040px,100%)}
+.funda{background:none;border:0;cursor:pointer;perspective:1000px;aspect-ratio:1;width:100%;max-width:300px;justify-self:center;color:inherit;font:inherit}
+.giro{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s}
+.funda.volteada .giro{transform:rotateY(180deg)}
+.cara{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.1rem;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:var(--sombra)}
+.frente{background:var(--color);align-items:flex-start;justify-content:flex-end}
+.frente .titulo{font:700 1.7rem 'Playfair Display',serif;position:relative;z-index:2;text-align:left}
+.frente small{position:relative;z-index:2;font-weight:700}
+.disco{position:absolute;width:58%;aspect-ratio:1;border-radius:50%;top:6%;right:-8%;transition:transform .6s;
+background:radial-gradient(circle,var(--crema) 0 3%,var(--rosa) 4% 20%,transparent 21%),repeating-radial-gradient(circle,#4A3525 0 2px,#5d4635 3px 4px)}
+@media(hover:hover){.funda:hover .disco{transform:translateX(12%) rotate(70deg)}}
+.reverso{background:#fffdf9;font-size:1.3rem;line-height:1.35;border:2px dashed var(--caramelo);transform:rotateY(180deg);text-align:center}
+
+/* ===== Pastel ===== */
+#pastel{width:min(430px,100%);height:auto}
+.vela{cursor:pointer}
+.llama{transform-box:fill-box;transform-origin:50% 100%;animation:parpadeo .45s ease-in-out infinite alternate}
+@keyframes parpadeo{to{transform:scale(.86,1.12) rotate(4deg)}}
+.apagada .llama{display:none}
+.humo{opacity:0;pointer-events:none}
+.apagada .humo{animation:humo 2.2s ease-out forwards}
+@keyframes humo{0%{opacity:.8;transform:translateY(6px)}100%{opacity:0;transform:translateY(-34px)}}
+#estado{min-height:1.6em;text-align:center}
+.secundario{background:var(--caramelo);color:var(--cafe)}
+#final{display:none;flex-direction:column;align-items:center;gap:1.2rem;width:100%}
+#final.visible{display:flex;animation:aparece .9s ease}
+@keyframes aparece{from{opacity:0;transform:translateY(30px)}}
+#cupon{width:min(460px,100%);background:#F6E7D4;border:3px double #4A3525;border-radius:14px;padding:1.6rem 1.2rem;text-align:center}
+#cupon .corte{border-top:2px dashed #4A3525;margin:1rem 0}
+
+
+/* ===== Recetario ===== */
+[hidden]{display:none!important}
+.herramientas{width:min(1100px,100%);display:flex;flex-direction:column;gap:.8rem}
+.herramientas .fila{display:flex;flex-wrap:wrap;gap:.6rem}
+.campo{font:500 1rem 'Plus Jakarta Sans',sans-serif;color:var(--cafe);background:#fff;border:1px solid var(--caramelo);border-radius:10px;padding:.65rem .8rem;flex:1 1 220px;min-width:0}
+#filtros{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+.mini{font:700 .85rem 'Plus Jakarta Sans',sans-serif;color:var(--cafe);background:#fff;border:1px solid var(--caramelo);border-radius:99px;padding:.5rem .85rem;cursor:pointer}
+.mini[aria-pressed=true]{background:var(--cafe);color:var(--crema)}
+.mini:disabled{opacity:.45;cursor:default}
+#canciones-disponibles{width:min(900px,100%);background:#fffdf9;border:1px solid rgba(212,163,115,.55);border-radius:14px;padding:1rem;box-shadow:var(--sombra)}
+#lista-canciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:.5rem;max-height:360px;overflow:auto;margin-top:.7rem}
+.pista{font:500 .9rem 'Plus Jakarta Sans',sans-serif;text-align:left;color:var(--cafe);background:#fff;border:1px solid rgba(212,163,115,.55);border-radius:9px;padding:.65rem .8rem;cursor:pointer}
+.pista:hover,.pista[aria-pressed=true]{background:#F6E7D4;border-color:var(--rosa)}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:1.4rem;width:min(1100px,100%);align-items:start}
+.postre{background:#fffdf9;border:1px solid rgba(212,163,115,.55);border-radius:14px;overflow:hidden;box-shadow:var(--sombra);scroll-margin-top:1rem}
+.postre.activo{border:3px solid var(--rosa)}
+.foto svg,.foto img{display:block;width:100%;aspect-ratio:10/7;object-fit:cover}
+.cuerpo{padding:1rem 1.1rem 1.2rem;display:flex;flex-direction:column;gap:.6rem}
+.etiqueta{font-size:.8rem}
+.insignia{background:rgba(229,152,155,.2);border-radius:8px;padding:.4rem .7rem;font-weight:700;font-size:.9rem}
+summary{cursor:pointer;font-weight:700;padding:.4rem 0}
+.cuerpo ul,.cuerpo ol{padding-left:1.3rem}.cuerpo li{margin:.3rem 0}.cuerpo h4{margin-top:1rem;font-family:'Playfair Display',Georgia,serif;font-size:1.15rem}
+.crono{background:#F6E7D4;border-radius:10px;padding:.8rem;text-align:center;font-variant-numeric:tabular-nums}
+.crono progress{width:100%;height:14px;accent-color:#E5989B;margin:.4rem 0}
+.fin{font-weight:700}
+#ajustes{width:min(640px,100%);background:#fff;border:1px dashed var(--caramelo);border-radius:12px;padding:.6rem 1rem}
+#ajustes>*+*{margin-top:.7rem}#ajustes .campo{width:100%}
+#ajustes code{word-break:break-all}
+#exportado{width:100%;height:150px;font:.75rem monospace}
+
+/* ===== Reproductor ===== */
+#reproductor{position:fixed;right:.65rem;bottom:calc(.65rem + env(safe-area-inset-bottom));z-index:80;width:max-content;max-width:calc(100vw - 1rem);background:rgba(255,253,251,.96);border:1px solid var(--caramelo);border-radius:99px;padding:.28rem;box-shadow:0 5px 16px rgba(74,53,37,.16)}
+#controles-musica{display:flex;align-items:center;justify-content:center;gap:.2rem}
+#controles-musica button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--cafe);font:700 1rem/1 'Plus Jakarta Sans',sans-serif;cursor:pointer;flex:none}
+#controles-musica button:hover{background:#F6E7D4}
+#controles-musica #play{background:var(--cafe);color:var(--crema)}
+#controles-musica #stop{font-size:.8rem}
+#controles-musica #repetir{font-size:1.25rem}
+#controles-musica button:focus-visible{outline:2px solid var(--rosa);outline-offset:1px}
+#audio{display:none}
+.solo-lectura{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#medidor{display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center}
+#nivel{width:180px;height:18px;vertical-align:middle}
+.cuerpo h5{margin:.9rem 0 .2rem;font-size:.98rem;color:#8C4A4D}
+.consejos{background:rgba(212,163,115,.18);border-radius:10px;padding:.2rem .9rem .7rem;margin-top:.6rem}
+.frase{text-align:center;border-top:2px dashed var(--caramelo);padding-top:.8rem;margin-top:.6rem}
+footer{text-align:center;padding:2rem 1rem 11rem}
+@media(max-width:480px){#reproductor{right:.45rem;bottom:calc(.45rem + env(safe-area-inset-bottom));padding:.22rem}#controles-musica{gap:.08rem}#controles-musica button{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.apagada .humo{display:none}}
+</style>
+</head>
+<body class="bloqueado">
+
+<!-- 0. PRECARGA -->
+<div id="comanda" role="dialog" aria-modal="true" aria-labelledby="orden">
+  <div class="ticket">
+    <p class="mano">~ Cafetería de los buenos deseos ~</p>
+    <hr>
+    <h2 id="orden">Orden #01</h2>
+    <p><strong>Para:</strong> Amayrani</p>
+    <p><strong>Incluye:</strong> Música, algo dulce y buenos deseos.</p>
+    <hr>
+    <button class="boton" id="abrir">Abrir mi mesa</button>
+  </div>
+</div>
+
+<main id="contenido" inert>
+<!-- 1. BIENVENIDA -->
+<section id="bienvenida">
+  <svg class="taza" viewBox="0 0 120 120" aria-hidden="true">
+    <g fill="none" stroke="#D4A373" stroke-width="4" stroke-linecap="round">
+      <path class="vapor" d="M40 38q-9-10 0-20"/><path class="vapor" d="M57 38q9-10 0-22"/><path class="vapor" d="M74 38q-9-10 0-20"/>
+    </g>
+    <path d="M22 48h70v24a35 32 0 0 1-70 0Z" fill="#E5989B"/>
+    <path d="M91 55h6a13 13 0 0 1 0 26h-10" fill="none" stroke="#E5989B" stroke-width="7"/>
+    <ellipse cx="57" cy="49" rx="35" ry="6" fill="#4A3525"/>
+    <rect x="15" y="106" width="86" height="7" rx="4" fill="#D4A373"/>
+  </svg>
+  <p class="mano">El Horno está Listo</p>
+  <h1 style="text-align:center;max-width:18ch">Hoy se hornea un año más de vida... ¡Feliz Cumpleaños, Amayrani!</h1>
+  <button class="boton" id="servir">Servir el café y empezar</button>
+</section>
+
+<!-- 5. PASTEL Y CUPÓN -->
+<section id="deseo">
+  <h2>Tu pastel, Amayrani</h2>
+  <p style="text-align:center;max-width:34ch">Pide un deseo, haz clic sobre las velas para apagarlas... o sopla cerca del micrófono.</p>
+  <svg id="pastel" viewBox="0 0 400 330" role="group" aria-label="Pastel de cumpleaños con cinco velas">
+    <ellipse cx="200" cy="300" rx="180" ry="18" fill="#D4A373"/>
+    <rect x="65" y="215" width="270" height="82" rx="14" fill="#4A3525"/>
+    <path d="M65 232v-3q0-14 14-14h242q14 0 14 14v3q-15 30-30 3-15 34-30 0-15 24-30 0-15 38-30 0-15 24-30 0-15 32-30 0-15 24-30 0-15 34-30 0Z" fill="#E5989B"/>
+    <rect x="100" y="145" width="200" height="72" rx="14" fill="#D4A373"/>
+    <path d="M100 163v-4q0-14 14-14h172q14 0 14 14v4q-17 28-33 0-17 36-34 0-16 22-33 0-17 34-33 0-17 24-34 0-16 30-33 0Z" fill="#FDF8F5"/>
+    <g id="velas"></g>
+  </svg>
+  <p id="estado" class="mano" aria-live="polite">5 velas encendidas</p>
+  <button class="boton secundario" id="soplar">🎤 Activar micrófono para soplar</button>
+  <div id="medidor" hidden>
+    <label>Fuerza del soplido <meter id="nivel" min="0" max="1" value="0"></meter></label>
+    <label>Sensibilidad <input type="range" id="sensibilidad" min="1" max="10" value="6"></label>
+  </div>
+  <div id="final">
+    <div id="cupon">
+      <p class="mano">★ Boleto de cortesía ★</p>
+      <h3 style="font-size:1.9rem">Cupón Canjeable</h3>
+      <div class="corte"></div>
+      <p>Para: <strong>Amayrani</strong></p>
+      <p>Válido por <strong>un café y un postre</strong>, yo invito.</p>
+      <div class="corte"></div>
+      <p class="mano">Sin fecha de caducidad · N.º 001</p>
+    </div>
+    <button class="boton" id="descargar">Descargar cupón</button>
+    <p id="aviso" aria-live="polite"></p>
+  </div>
+</section>
+<!-- 2. RECETA -->
+<section id="receta">
+  <h2>La Receta Secreta de Amayrani</h2>
+  <article class="ficha">
+    <p class="mano">Del recetario de la casa · Porciones: toda una vida</p>
+    <h3>Ingredientes</h3>
+    <label><input type="checkbox"><span>500g de talento para los postres.</span></label>
+    <label><input type="checkbox"><span>1 litro de buena música (100% Ricardo Arjona).</span></label>
+    <label><input type="checkbox"><span>Una pizca de locura y muchas risas.</span></label>
+    <label><input type="checkbox"><span>Un corazón enorme.</span></label>
+    <p class="mano" id="avance" aria-live="polite">0 de 4 ingredientes listos</p>
+    <h3>Modo de preparación</h3>
+    <div class="dedicatoria mano">
+      <!-- ✏️ PERSONALIZA AQUÍ TU DEDICATORIA -->
+      <p>Amayrani: mezcla todo con calma y hornea con mucho cariño.</p>
+      <p>Gracias por una amistad tan grande, por esa pasión de crear cosas dulces que alegran a los demás y por ser justo como eres.</p>
+      <p>Que este nuevo año te salga delicioso.</p>
+      <!-- ✏️ FIN DE LA DEDICATORIA -->
+    </div>
+  </article>
+</section>
+
+<!-- 4. ROCOLA -->
+<section id="rocola">
+  <h2>La Rocola de Arjona</h2>
+  <p class="mano">Toca un disco para leer la dedicatoria y escuchar su canción</p>
+  <div class="rocola">
+    <button class="funda" aria-pressed="false" style="--color:#E5989B"><span class="giro">
+      <span class="cara frente"><span class="disco"></span><span class="titulo">Mujeres</span><small>Ver dedicatoria ↻</small></span>
+      <span class="cara reverso mano" aria-hidden="true">Porque hay amistades que no se explican: se agradecen. Qué suerte tener una amiga como tú.</span></span></button>
+    <button class="funda" aria-pressed="false" style="--color:#D4A373"><span class="giro">
+      <span class="cara frente"><span class="disco"></span><span class="titulo">Minutos</span><small>Ver dedicatoria ↻</small></span>
+      <span class="cara reverso mano" aria-hidden="true">Por todos los minutos compartidos y los que faltan por celebrar.</span></span></button>
+    <button class="funda" aria-pressed="false" style="--color:#EBCBB0"><span class="giro">
+      <span class="cara frente"><span class="disco"></span><span class="titulo">El Problema</span><small>Ver dedicatoria ↻</small></span>
+      <span class="cara reverso mano" aria-hidden="true">El único problema hoy es decidir qué pastel vas a preparar para festejar.</span></span></button>
+    <button class="funda" aria-pressed="false" style="--color:#F0BFC0"><span class="giro">
+      <span class="cara frente"><span class="disco"></span><span class="titulo">Te Conozco</span><small>Ver dedicatoria ↻</small></span>
+      <span class="cara reverso mano" aria-hidden="true">Porque conozco tu talento, tus ganas de brillar y lo increíble que eres.</span></span></button>
+    <button class="funda" aria-pressed="false" style="--color:#E8B4A0"><span class="giro">
+      <span class="cara frente"><span class="disco"></span><span class="titulo">Amor Factura</span><small>Ver dedicatoria ↻</small></span>
+      <span class="cara reverso mano" aria-hidden="true">Amayrani: que cada paso te lleve a lugares llenos de alegría. Esta canción es un abrazo y un recordatorio de cuánto se te quiere.</span></span></button>
+  </div>
+  <div id="canciones-disponibles">
+    <h3>Lista completa de canciones</h3>
+    <p class="mano">Elige cualquiera de las canciones disponibles en la carpeta music.</p>
+    <input class="campo" id="buscar-cancion" type="search" placeholder="Buscar canción…" aria-label="Buscar canción">
+    <div id="lista-canciones" role="group" aria-label="Canciones disponibles"></div>
+  </div>
+</section>
+
+<!-- 3. RECETARIOS DE POSTRES -->
+<section id="postres">
+  <h2>Recetarios de Postres</h2>
+  <p class="mano" style="text-align:center">40 recetas, cada una con su canción de Ricardo Arjona</p>
+  <div class="herramientas">
+    <div class="fila">
+      <input class="campo" id="buscar" type="search" placeholder="Busca postre, canción o ingrediente" aria-label="Buscar">
+      <select class="campo" id="ir" aria-label="Ir a un postre"><option value="">Ir a un postre…</option></select>
+    </div>
+    <div id="filtros" role="group" aria-label="Categorías"></div>
+    <p id="conteo" aria-live="polite" style="text-align:center"></p>
+  </div>
+  <div id="lista"></div>
+</section>
+
+<footer class="mano">Hecho con café y cariño para Amayrani ♡</footer>
+</main>
+
+<!-- Reproductor de vinilo -->
+<div id="reproductor" role="region" aria-label="Controles de música">
+  <div id="controles-musica" role="group" aria-label="Controles de reproducción">
+    <button id="play" type="button" aria-label="Reproducir" title="Reproducir">▶</button>
+    <button id="stop" type="button" aria-label="Detener" title="Detener">■</button>
+    <button id="volver-a-escuchar" type="button" aria-label="Volver a escuchar esta canción" title="Volver a escuchar">↺</button>
+    <button id="repetir" type="button" aria-label="Escuchar 1 vez" title="Escuchar 1 vez">⟳</button>
+    <button id="siguiente" type="button" aria-label="Cambiar a la siguiente canción" title="Siguiente canción">▶|</button>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+  <p id="musica-estado" class="solo-lectura" aria-live="polite"></p>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+
+/* ===== Efectos de sonido (no son música) ===== */
+let ctx, sonando=false;
+function audioCtx(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  ctx = ctx || new AC();
+  if(ctx.state==='suspended') ctx.resume().catch(()=>{});
+  return ctx;
+}
+function tono(frec,dur,vol,tipo='triangle'){
+  if(!ctx) return;
+  const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime;
+  o.type=tipo; o.frequency.value=frec;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur);
+}
+
+/* ===== Comanda ===== */
+$('#abrir').addEventListener('click',()=>{
+  audioCtx();
+  actual=null;
+  cargarCancion(CANCIONES.indexOf(CANCION_INICIAL),'Canción de bienvenida');
+  $('#comanda').classList.add('oculta');
+  $('#contenido').inert=false;
+  document.body.classList.remove('bloqueado');
+  $('#servir').focus({preventScroll:true});
+});
+$('#abrir').focus();
+
+/* ===== Confeti ===== */
+function confeti(){
+  if(typeof window.confetti!=='function') return;
+  const base={particleCount:90,spread:80,colors:['#4A3525','#D4A373','#E5989B','#FDF8F5'],disableForReducedMotion:true,zIndex:95};
+  window.confetti({...base,origin:{x:.5,y:.65}});
+  setTimeout(()=>{window.confetti({...base,angle:60,origin:{x:0,y:.7}});window.confetti({...base,angle:120,origin:{x:1,y:.7}});},250);
+}
+$('#servir').addEventListener('click',()=>{
+  confeti();
+  setTimeout(()=>$('#deseo').scrollIntoView({behavior:'smooth'}),600);
+});
+
+/* ===== Receta ===== */
+const casillas=[...document.querySelectorAll('.ficha input')];
+casillas.forEach(c=>c.addEventListener('change',()=>{
+  const n=casillas.filter(x=>x.checked).length;
+  $('#avance').textContent = n===4 ? '¡Mezcla perfecta! 🧁' : `${n} de 4 ingredientes listos`;
+}));
+
+/* ===== Rocola: clic, toque o teclado ===== */
+document.querySelectorAll('.funda').forEach(f=>f.addEventListener('click',()=>{
+  const v=f.classList.toggle('volteada');
+  f.setAttribute('aria-pressed',v);
+  f.querySelector('.frente').setAttribute('aria-hidden',v);
+  f.querySelector('.reverso').setAttribute('aria-hidden',!v);
+  const titulo=f.querySelector('.titulo').textContent;
+  const p=POSTRES.find(x=>x.cancion===titulo);
+  if(v){
+    document.querySelectorAll('.funda.volteada').forEach(o=>{ if(o!==f){ o.classList.remove('volteada'); o.setAttribute('aria-pressed',false); o.querySelector('.frente').setAttribute('aria-hidden',false); o.querySelector('.reverso').setAttribute('aria-hidden',true); } });
+    ponerCancion(p||{cancion:titulo},'La Rocola de Arjona');
+  } else if(actual===p) pausar();
+}));
+
+/* ===== Velas ===== */
+const NS='http://www.w3.org/2000/svg';
+const velas=[130,165,200,235,270].map((x,i)=>{
+  const g=document.createElementNS(NS,'g');
+  g.setAttribute('class','vela');
+  g.setAttribute('role','button'); g.setAttribute('tabindex','0');
+  g.setAttribute('aria-label',`Apagar vela ${i+1}`);
+  g.innerHTML=`<rect x="${x-17}" y="55" width="34" height="95" fill="transparent"/>
+    <rect x="${x-5}" y="95" width="10" height="52" rx="3" fill="${i%2?'#4A3525':'#E5989B'}"/>
+    <path d="M${x} 95v-8" stroke="#4A3525" stroke-width="2"/>
+    <g class="llama" style="animation-delay:-${i*.13}s"><path d="M${x} 62q15 18 0 27q-15-9 0-27Z" fill="#F4A340"/><ellipse cx="${x}" cy="82" rx="3.5" ry="6" fill="#FFE9A8"/></g>
+    <path class="humo" d="M${x} 85q-12-12 0-22t0-22" fill="none" stroke="#9a8678" stroke-width="3" stroke-linecap="round"/>`;
+  const apagarEsta=()=>apagar(g);
+  g.addEventListener('click',apagarEsta);
+  g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();apagarEsta();} });
+  $('#velas').appendChild(g);
+  return g;
+});
+
+function apagar(vela){
+  if(vela.classList.contains('apagada')) return;
+  vela.classList.add('apagada');
+  vela.setAttribute('aria-disabled','true');
+  vela.setAttribute('aria-label','Vela apagada');
+  audioCtx(); tono(620,.18,.12,'sine'); setTimeout(()=>tono(310,.25,.07,'sine'),70);
+  const quedan=velas.filter(v=>!v.classList.contains('apagada')).length;
+  $('#estado').textContent = quedan ? `${quedan} ${quedan===1?'vela encendida':'velas encendidas'}` : '¡Que se cumpla tu deseo, Amayrani! ✨';
+  if(!quedan) celebrar();
+}
+function celebrar(){
+  cerrarMicro();
+  $('#soplar').hidden=true;
+  setTimeout(()=>{
+    confeti();
+    $('#final').classList.add('visible');
+    $('#final').scrollIntoView({behavior:'smooth',block:'center'});
+  },800);
+}
+
+/* ===== Soplido por micrófono ===== */
+let flujo=null, cuadro=0, fuente=null, pidiendo=false, reanudar=false;
+function cerrarMicro(){
+  cancelAnimationFrame(cuadro);
+  if(fuente){ fuente.disconnect(); fuente=null; }
+  if(flujo){ flujo.getTracks().forEach(t=>t.stop()); flujo=null; }
+  $('#medidor').hidden=true;
+  $('#soplar').textContent='🎤 Activar micrófono para soplar';
+  if(reanudar){ reanudar=false; reproducirAudio(); }
+}
+const decir = t => $('#estado').textContent=t;
+$('#soplar').addEventListener('click',async()=>{
+  if(flujo) return cerrarMicro();
+  if(pidiendo) return;
+  if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !audioCtx()){
+    decir('El micrófono solo funciona con la página publicada en https y abierta en Chrome o Safari. También puedes tocar las velas.'); return;
+  }
+  pidiendo=true; decir('Acepta el permiso del micrófono…');
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(velas.every(v=>v.classList.contains('apagada'))){ s.getTracks().forEach(t=>t.stop()); return; }
+    flujo=s;
+    reanudar=sonando; pausar();                 // la música no debe apagar las velas
+    await ctx.resume();
+    const analizador=ctx.createAnalyser();
+    analizador.fftSize=2048;
+    fuente=ctx.createMediaStreamSource(s); fuente.connect(analizador);
+    const onda=new Float32Array(analizador.fftSize);
+    const muestras=[]; let inicio=0, fondo=null, fuerte=0, ultimo=0, antes=0;
+    $('#medidor').hidden=false;
+    $('#soplar').textContent='Detener micrófono';
+    decir('Un segundo en silencio…');
+    const escuchar=ahora=>{
+      if(!flujo) return;
+      inicio=inicio||ahora; const paso=antes?Math.min(ahora-antes,60):16; antes=ahora;
+      analizador.getFloatTimeDomainData(onda);
+      let suma=0; for(const v of onda) suma+=v*v;
+      const rms=Math.sqrt(suma/onda.length);       // volumen real de la señal
+      if(ahora-inicio<900) muestras.push(rms);
+      else{
+        if(fondo===null){
+          muestras.sort((a,b)=>a-b);
+          fondo=muestras[Math.floor(muestras.length*.3)]||0;  // ignora picos al calibrar
+          decir('¡Ahora sopla cerquita del micrófono!');
+        }
+        // Sensibilidad 1 = pide soplar fuerte; 10 = basta un soplido suave
+        const base=.2-(+$('#sensibilidad').value-1)*.019;
+        const umbral=Math.min(.3,Math.max(base,fondo*2.2));
+        $('#nivel').value=Math.min(1,rms/umbral*.75); $('#nivel').high=.74;
+        fuerte = rms>umbral ? fuerte+paso : Math.max(0,fuerte-paso*2);
+        if(fuerte>110 && ahora-ultimo>320){
+          ultimo=ahora; fuerte=0;
+          const v=velas.find(v=>!v.classList.contains('apagada')); if(v) apagar(v);
+        }
+      }
+      if(flujo) cuadro=requestAnimationFrame(escuchar);
+    };
+    cuadro=requestAnimationFrame(escuchar);
+  }catch(e){
+    cerrarMicro();
+    decir(e.name==='NotAllowedError'
+      ?'El permiso está bloqueado. Actívalo en el candado junto a la dirección, o abre la página en Chrome o Safari.'
+      : e.name==='NotFoundError' ? 'No encontré un micrófono. Toca las velas para apagarlas.'
+      : 'No se pudo usar el micrófono. Toca las velas para apagarlas.');
+  }finally{ pidiendo=false; }
+});
+
+/* ===== Descargar cupón ===== */
+$('#descargar').addEventListener('click',async()=>{
+  const aviso=$('#aviso');
+  if(typeof window.html2canvas!=='function'){ aviso.textContent='No se pudo cargar la descarga. Toma una captura de pantalla del cupón.'; return; }
+  try{
+    await document.fonts.ready;
+    const lienzo=await window.html2canvas($('#cupon'),{scale:2,backgroundColor:'#FDF8F5'});
+    const a=document.createElement('a');
+    a.download='cupon-amayrani.png'; a.href=lienzo.toDataURL('image/png');
+    document.body.appendChild(a); a.click(); a.remove();
+    aviso.textContent='¡Cupón generado!';
+  }catch(e){ aviso.textContent='No se pudo generar la imagen. Toma una captura de pantalla del cupón.'; }
+});
+/* =====================================================================
+   LOS 40 POSTRES
+   Formato: [nombre, categoría, minutos totales, canción, ingredientes, pasos, rendimiento]
+   Ingredientes y pasos se separan con "|". La duración incluye horneado y reposo.
+   ===================================================================== */
+const DATOS = [
+['Pastel de Galleta','Pasteles',270,'Lo Mejor de Lo Peor',
+'400 g de galletas María|1 lata (387 g) de leche condensada|1 lata (360 ml) de leche evaporada|190 g de queso crema suavizado|1 cucharadita de vainilla|200 ml de leche para remojar|50 g de chocolate rallado',
+'Licúa la leche condensada, la evaporada, el queso crema y la vainilla hasta lograr una crema lisa.|Pasa cada galleta por la leche solo un segundo para que no se deshaga.|En un molde de unos 20 x 20 cm, extiende una capa delgada de crema y cubre con galletas.|Alterna crema y galletas hasta terminar; la última capa debe ser de crema.|Tapa y refrigera al menos 4 horas, hasta que esté firme.|Decora con chocolate rallado justo antes de servir.','10 porciones'],
+['Pastel de Chocolate','Pasteles',90,'Mujeres',
+'200 g de harina|300 g de azúcar|75 g de cocoa|2 cucharaditas de polvo para hornear|1 cucharadita de bicarbonato|2 huevos|240 ml de leche|120 ml de aceite|240 ml de café caliente|200 g de chocolate semiamargo|200 ml de crema para batir',
+'Precalienta el horno a 175 °C y engrasa dos moldes de 20 cm.|Cierne harina, cocoa, polvo para hornear y bicarbonato; agrega el azúcar.|Incorpora huevos, leche y aceite y bate 2 minutos.|Añade el café caliente poco a poco; la mezcla queda líquida.|Hornea de 30 a 35 minutos, hasta que un palillo salga limpio. Deja enfriar por completo.|Calienta la crema sin que hierva, viértela sobre el chocolate, mezcla y deja espesar.|Rellena y cubre el pastel.','12 porciones'],
+['Pastel de Tres Leches','Pasteles',240,'Primera Vez',
+'5 huevos separados|200 g de azúcar|150 g de harina|1 cucharadita de polvo para hornear|80 ml de leche|1 lata de leche condensada|1 lata de leche evaporada|250 ml de media crema|300 ml de crema para batir|2 cucharadas de azúcar glas',
+'Precalienta el horno a 175 °C y engrasa un molde rectangular.|Bate las yemas con 150 g de azúcar hasta que palidezcan; agrega la leche.|Incorpora la harina cernida con el polvo para hornear.|Bate las claras con el azúcar restante a punto de nieve e intégralas con movimientos envolventes.|Hornea de 25 a 30 minutos y deja enfriar.|Pica el pan con un tenedor y báñalo con las tres leches mezcladas.|Refrigera al menos 2 horas y cubre con la crema batida con azúcar glas.','12 porciones'],
+['Pastel de Zanahoria','Pasteles',100,'Te Conozco',
+'250 g de harina|250 g de azúcar mascabado|3 huevos|180 ml de aceite|300 g de zanahoria rallada|80 g de nuez picada|2 cucharaditas de canela|2 cucharaditas de polvo para hornear|1/2 cucharadita de bicarbonato|200 g de queso crema|60 g de mantequilla|180 g de azúcar glas',
+'Precalienta el horno a 175 °C y engrasa un molde de 23 cm.|Bate huevos, azúcar mascabado y aceite.|Agrega harina, canela, polvo para hornear y bicarbonato.|Incorpora la zanahoria y la nuez.|Hornea de 45 a 50 minutos y deja enfriar por completo.|Bate queso crema, mantequilla y azúcar glas; cubre el pastel.','10 porciones'],
+['Panqué de Limón','Pasteles',80,'Señora de las Cuatro Décadas',
+'200 g de harina|180 g de azúcar|120 g de mantequilla suave|3 huevos|80 ml de leche|2 limones (ralladura y jugo)|2 cucharaditas de polvo para hornear|120 g de azúcar glas',
+'Precalienta el horno a 175 °C y engrasa un molde para panqué.|Acrema la mantequilla con el azúcar y la ralladura.|Agrega los huevos uno a uno.|Alterna la harina con polvo para hornear y la leche.|Hornea de 45 a 55 minutos, hasta que un palillo salga limpio.|Enfría y baña con el azúcar glas mezclada con jugo de limón.','8 rebanadas'],
+['Pastel de Elote','Pasteles',75,'Si el Norte Fuera el Sur',
+'500 g de granos de elote tierno|1 lata de leche condensada|4 huevos|100 g de mantequilla derretida|1 cucharada de polvo para hornear|1 cucharadita de vainilla|1 pizca de sal',
+'Precalienta el horno a 175 °C y engrasa un molde de 22 cm.|Licúa el elote con la leche condensada.|Agrega huevos, mantequilla, vainilla y sal y licúa de nuevo.|Añade el polvo para hornear y licúa unos segundos.|Hornea de 45 a 55 minutos, hasta que el centro cuaje y la orilla se dore.|Deja reposar antes de desmoldar.','10 porciones'],
+['Pastel Red Velvet','Pasteles',120,'Tu Reputación',
+'310 g de harina|300 g de azúcar|1 cucharada de cocoa|1 cucharadita de bicarbonato|2 huevos|240 ml de aceite|240 ml de buttermilk|2 cucharadas de colorante rojo|1 cucharadita de vinagre|1 cucharadita de vainilla|380 g de queso crema|100 g de mantequilla|300 g de azúcar glas',
+'Precalienta el horno a 175 °C y engrasa dos moldes de 20 cm.|Mezcla harina, azúcar, cocoa y bicarbonato.|Bate huevos, aceite, buttermilk, colorante, vinagre y vainilla.|Une ambas mezclas solo hasta integrar.|Hornea de 30 a 35 minutos y enfría por completo.|Bate mantequilla, queso crema y azúcar glas.|Rellena, cubre y refrigera hasta que el betún esté firme.','12 porciones'],
+['Tarta de Frutas','Tartas y pays',120,'Me Enseñaste',
+'200 g de harina|100 g de mantequilla fría|60 g de azúcar glas|1 huevo|500 ml de leche|4 yemas|100 g de azúcar|40 g de fécula de maíz|1 cucharadita de vainilla|300 g de fresas, kiwi y duraznos|2 cucharadas de mermelada de chabacano',
+'Mezcla harina, mantequilla y azúcar glas hasta que parezca arena; une con el huevo.|Refrigera la masa 30 minutos.|Forra un molde de 24 cm, pica el fondo y hornea a 180 °C de 20 a 25 minutos.|Bate yemas, azúcar y fécula; agrega la leche caliente poco a poco.|Cocina sin dejar de mover hasta que hierva y espese; añade la vainilla, tapa y enfría.|Rellena la base, acomoda la fruta y barniza con la mermelada tibia.','8 porciones'],
+['Pay de Limón','Tartas y pays',200,'Ella y Él',
+'200 g de galletas María molidas|90 g de mantequilla derretida|1 lata de leche condensada|190 g de queso crema|1 lata de leche evaporada|120 ml de jugo de limón|Ralladura de limón',
+'Mezcla la galleta con la mantequilla y presiónala en un molde de 23 cm.|Hornea la base a 175 °C durante 8 minutos y deja enfriar.|Licúa leche condensada, leche evaporada y queso crema.|Agrega el jugo de limón y licúa hasta que espese.|Vierte sobre la base.|Refrigera al menos 3 horas y decora con ralladura.','8 porciones'],
+['Pay de Manzana','Tartas y pays',150,'Dime Que No',
+'350 g de harina|220 g de mantequilla fría|90 ml de agua helada|1/2 cucharadita de sal|6 manzanas en láminas|130 g de azúcar|2 cucharadas de fécula de maíz|2 cucharaditas de canela|1 cucharada de jugo de limón|1 huevo para barnizar',
+'Une harina, sal y mantequilla; agrega el agua poco a poco. Divide en dos y refrigera 30 minutos.|Mezcla manzana, azúcar, fécula, canela y limón.|Extiende un disco y forra un molde de 23 cm.|Agrega el relleno y cubre con el segundo disco.|Sella, haz cortes para que salga el vapor y barniza con huevo.|Hornea a 200 °C 20 minutos y luego a 175 °C de 35 a 40 minutos.|Deja entibiar antes de cortar.','8 porciones'],
+['Pay de Queso con Zarzamora','Tartas y pays',240,'Mentiroso',
+'200 g de galletas molidas|90 g de mantequilla derretida|380 g de queso crema|1 lata de leche condensada|3 huevos|1 cucharadita de vainilla|250 g de zarzamoras|80 g de azúcar|1 cucharada de jugo de limón',
+'Forma la base con galleta y mantequilla en un molde de 23 cm.|Licúa queso, leche condensada, huevos y vainilla.|Vierte y hornea a 160 °C de 40 a 45 minutos, hasta que el centro tiemble apenas.|Cocina zarzamoras, azúcar y limón 12 minutos hasta espesar.|Enfría el pay y cubre con la salsa.|Refrigera al menos 2 horas.','10 porciones'],
+['Tartaletas de Chocolate','Tartas y pays',160,'Desnuda',
+'200 g de harina|100 g de mantequilla fría|60 g de azúcar glas|1 huevo|200 g de chocolate semiamargo|200 ml de crema para batir|30 g de mantequilla suave|Sal en escamas',
+'Haz la masa con harina, azúcar glas, mantequilla y huevo; refrigera 30 minutos.|Forra 8 moldes pequeños y pica el fondo.|Hornea a 180 °C de 15 a 18 minutos y enfría.|Calienta la crema y viértela sobre el chocolate picado.|Agrega la mantequilla y mezcla hasta que brille.|Rellena, refrigera 1 hora y termina con sal en escamas.','8 tartaletas'],
+['Cheesecake Clásico','Cheesecakes',480,'Cuando',
+'200 g de galletas molidas|90 g de mantequilla derretida|750 g de queso crema suave|200 g de azúcar|4 huevos|200 g de crema ácida|1 cucharada de fécula de maíz|2 cucharaditas de vainilla',
+'Presiona galleta y mantequilla en un molde desmontable de 23 cm y hornea 10 minutos a 175 °C.|Baja el horno a 160 °C.|Bate queso, azúcar y fécula a velocidad baja.|Añade huevos de uno en uno, luego crema ácida y vainilla.|Hornea de 55 a 65 minutos; el centro debe temblar ligeramente.|Apaga el horno y deja el pastel 1 hora con la puerta entreabierta.|Refrigera al menos 5 horas.','12 porciones'],
+['Cheesecake de Fresa sin Horno','Cheesecakes',270,'Te Enamoraste de Ti',
+'200 g de galletas molidas|90 g de mantequilla derretida|380 g de queso crema|120 g de azúcar|250 ml de crema para batir|10 g de grenetina|50 ml de agua|400 g de fresas',
+'Forma la base en un molde de 20 cm y refrigérala.|Hidrata la grenetina en el agua 5 minutos y derrítela sin que hierva.|Bate queso, azúcar y la mitad de las fresas en puré.|Agrega la grenetina tibia en hilo mientras bates.|Incorpora la crema batida con movimientos envolventes.|Vierte, refrigera 4 horas y decora con el resto de las fresas.','10 porciones'],
+['Cheesecake Vasco','Cheesecakes',300,'A Cara o Cruz',
+'750 g de queso crema suave|220 g de azúcar|5 huevos|350 ml de crema para batir|25 g de harina|1 pizca de sal',
+'Precalienta el horno a 220 °C y forra un molde de 23 cm con papel arrugado que sobresalga.|Bate queso y azúcar hasta que quede liso.|Agrega los huevos uno a uno.|Incorpora crema, sal y harina cernida.|Hornea de 40 a 45 minutos, hasta que la superficie esté muy dorada y el centro tiemble.|Enfría a temperatura ambiente 1 hora y después refrigera.','10 porciones'],
+['Galletas con Chispas de Chocolate','Galletas',60,'Mesías',
+'280 g de harina|170 g de mantequilla derretida y tibia|150 g de azúcar mascabado|100 g de azúcar blanca|1 huevo y 1 yema|1 cucharadita de vainilla|1/2 cucharadita de bicarbonato|1/2 cucharadita de sal|250 g de chispas de chocolate',
+'Bate la mantequilla con ambos azúcares.|Agrega huevo, yema y vainilla.|Incorpora harina, bicarbonato y sal.|Añade las chispas y refrigera 30 minutos.|Forma bolitas y sepáralas bien en charolas.|Hornea a 175 °C de 10 a 12 minutos; el centro debe verse suave.','18 galletas'],
+['Polvorones de Naranja','Galletas',60,'El Problema',
+'300 g de harina|150 g de manteca vegetal|100 g de azúcar|1 yema|2 cucharadas de jugo de naranja|Ralladura de 1 naranja|1/2 cucharadita de polvo para hornear|Azúcar para espolvorear',
+'Precalienta el horno a 175 °C.|Acrema manteca y azúcar.|Agrega yema, jugo y ralladura.|Incorpora harina y polvo para hornear sin amasar de más.|Forma discos y colócalos en la charola.|Hornea de 18 a 20 minutos y espolvorea azúcar cuando estén tibios.','20 polvorones'],
+['Galletas de Mantequilla','Galletas',90,'Dame',
+'300 g de harina|200 g de mantequilla suave|120 g de azúcar glas|1 huevo|1 cucharadita de vainilla|1 pizca de sal',
+'Acrema la mantequilla con el azúcar glas.|Agrega huevo y vainilla.|Incorpora harina y sal hasta formar la masa.|Envuelve y refrigera 45 minutos.|Extiende a 5 mm y corta figuras.|Hornea a 175 °C de 10 a 12 minutos, hasta dorar las orillas.','30 galletas'],
+['Alfajores de Maicena','Galletas',90,'Minutos',
+'200 g de fécula de maíz|150 g de harina|150 g de mantequilla|100 g de azúcar glas|3 yemas|1 cucharadita de polvo para hornear|1 cucharadita de vainilla|300 g de cajeta espesa|60 g de coco rallado',
+'Acrema mantequilla y azúcar; agrega yemas y vainilla.|Incorpora fécula, harina y polvo para hornear.|Refrigera la masa 20 minutos.|Extiende a 6 mm y corta círculos.|Hornea a 170 °C de 10 a 12 minutos sin que doren.|Enfría, rellena con cajeta y rueda las orillas en coco.','16 alfajores'],
+['Brownies Clásicos','Brownies',55,'Duele Verte',
+'200 g de chocolate semiamargo|150 g de mantequilla|250 g de azúcar|3 huevos|90 g de harina|30 g de cocoa|1 pizca de sal|100 g de nuez',
+'Precalienta el horno a 175 °C y forra un molde cuadrado de 20 cm.|Derrite chocolate y mantequilla.|Bate con el azúcar y agrega los huevos.|Incorpora harina, cocoa y sal.|Añade la nuez y vierte en el molde.|Hornea de 25 a 30 minutos; el palillo debe salir con migas húmedas.','16 cuadros'],
+['Blondies con Nuez','Brownies',60,'Acompáñame a Estar Solo',
+'150 g de mantequilla derretida|200 g de azúcar mascabado|2 huevos|2 cucharaditas de vainilla|180 g de harina|1 cucharadita de polvo para hornear|100 g de chocolate blanco|80 g de nuez',
+'Precalienta el horno a 175 °C y forra un molde de 20 cm.|Mezcla mantequilla y azúcar.|Agrega huevos y vainilla.|Incorpora harina y polvo para hornear.|Añade chocolate blanco y nuez.|Hornea de 25 a 30 minutos y enfría antes de cortar.','16 cuadros'],
+['Flan Napolitano','Flanes y cuchara',330,'Pingüinos en la Cama',
+'150 g de azúcar|1 lata de leche condensada|1 lata de leche evaporada|190 g de queso crema|5 huevos|1 cucharada de vainilla',
+'Funde el azúcar a fuego bajo hasta obtener caramelo ámbar y cubre el molde con cuidado.|Licúa los demás ingredientes.|Vierte en el molde y tapa con aluminio.|Hornea a baño María a 170 °C de 60 a 70 minutos.|Deja enfriar 30 minutos.|Refrigera al menos 3 horas y desmolda.','10 porciones'],
+['Arroz con Leche','Flanes y cuchara',60,'Mojado',
+'200 g de arroz|500 ml de agua|1 raja de canela|Cáscara de 1 limón|1 L de leche|1 lata de leche condensada|1 cucharadita de vainilla|50 g de pasas|Canela molida',
+'Enjuaga el arroz.|Cuécelo en el agua con canela y cáscara hasta que casi se absorba.|Retira la cáscara y agrega la leche.|Cocina a fuego bajo 20 minutos, moviendo con frecuencia.|Añade leche condensada, vainilla y pasas; cocina 10 minutos más.|Sirve tibio o frío con canela molida.','8 porciones'],
+['Natillas de Vainilla','Flanes y cuchara',150,'A Ti',
+'1 L de leche|6 yemas|180 g de azúcar|50 g de fécula de maíz|1 raja de canela|2 cucharaditas de vainilla',
+'Calienta la mayor parte de la leche con la canela.|Disuelve la fécula en el resto y bátela con yemas y azúcar.|Agrega leche caliente poco a poco a las yemas.|Regresa a la olla y mueve hasta que hierva suavemente y espese.|Retira la canela y añade la vainilla.|Reparte, cubre y refrigera 2 horas.','8 porciones'],
+['Jericalla','Flanes y cuchara',240,'De Vez en Mes',
+'1 L de leche|180 g de azúcar|1 raja de canela|1 cucharada de vainilla|5 huevos',
+'Hierve a fuego bajo leche, azúcar y canela 15 minutos; deja entibiar.|Bate los huevos sin formar demasiada espuma.|Agrega la leche poco a poco, añade vainilla y cuela.|Llena moldes individuales aptos para horno.|Hornea a baño María a 180 °C de 40 a 50 minutos, hasta cuajar y dorar.|Enfría y refrigera al menos 2 horas.','8 porciones'],
+['Panna Cotta de Frutos Rojos','Flanes y cuchara',270,'Quién',
+'500 ml de crema para batir|250 ml de leche|100 g de azúcar|10 g de grenetina|50 ml de agua|1 cucharadita de vainilla|250 g de frutos rojos|50 g de azúcar para la salsa',
+'Hidrata la grenetina en el agua.|Calienta crema, leche y azúcar sin hervir.|Fuera del fuego, disuelve la grenetina y añade la vainilla.|Reparte en vasos y refrigera 4 horas.|Cocina los frutos rojos con azúcar 10 minutos y enfría.|Corona cada vaso con la salsa.','6 vasos'],
+['Mousse de Chocolate','Mousses',150,'Quiero',
+'200 g de chocolate semiamargo|400 ml de crema para batir muy fría|60 ml de leche|1 cucharada de azúcar glas|1 cucharadita de vainilla',
+'Derrite el chocolate con la leche a baño María y deja entibiar.|Bate la crema con azúcar glas y vainilla a picos suaves.|Mezcla un tercio de la crema con el chocolate.|Incorpora el resto con movimientos envolventes.|Reparte en copas.|Refrigera al menos 2 horas.','6 copas'],
+['Mousse de Mango','Mousses',210,'Cómo Duele',
+'500 g de pulpa de mango|100 g de leche condensada|300 ml de crema para batir|10 g de grenetina|50 ml de agua|1 cucharada de jugo de limón|Mango en cubos',
+'Hidrata la grenetina en el agua y derrítela sin hervir.|Licúa mango, leche condensada y limón.|Integra la grenetina tibia licuando.|Bate la crema a picos suaves.|Incorpórala al mango con movimientos envolventes.|Sirve en vasos, refrigera 3 horas y decora.','8 vasos'],
+['Carlota de Limón','Mousses',300,'Sin Ti... Sin Mí',
+'1 lata de leche condensada|1 lata de leche evaporada|120 ml de jugo de limón|300 g de galletas María|Ralladura de limón',
+'Licúa las dos leches.|Agrega el jugo de limón en hilo hasta que espese.|Cubre el fondo de un molde con crema.|Alterna galletas y crema.|Termina con crema y ralladura.|Refrigera al menos 4 horas.','10 porciones'],
+['Roles de Canela','Panes dulces',180,'Tocando Fondo',
+'500 g de harina|10 g de levadura seca|240 ml de leche tibia|80 g de azúcar|1 huevo|80 g de mantequilla suave|1 cucharadita de sal|100 g de mantequilla para relleno|150 g de azúcar mascabado|2 cucharadas de canela|100 g de queso crema|120 g de azúcar glas',
+'Mezcla leche tibia, levadura y una cucharada del azúcar; espera 10 minutos.|Agrega harina, azúcar, huevo, sal y mantequilla; amasa 10 minutos.|Deja levar tapada hasta que doble, cerca de 1 hora.|Extiende en rectángulo y cubre con mantequilla, mascabado y canela.|Enrolla, corta 12 piezas y deja levar 40 minutos.|Hornea a 180 °C de 22 a 25 minutos.|Cubre con queso crema batido con azúcar glas.','12 roles'],
+['Conchas de Vainilla','Panes dulces',240,'Puente',
+'500 g de harina|10 g de levadura seca|150 ml de leche tibia|3 huevos|120 g de azúcar|1 cucharadita de sal|100 g de mantequilla suave|Cobertura: 100 g de harina, 100 g de azúcar glas y 100 g de manteca vegetal|1 cucharadita de vainilla',
+'Activa la levadura en la leche con una pizca de azúcar.|Agrega harina, huevos, azúcar y sal; amasa.|Incorpora la mantequilla y amasa hasta que esté elástica.|Deja levar hasta que doble, cerca de 90 minutos.|Mezcla los ingredientes de la cobertura con la vainilla.|Forma 12 bolas, cúbrelas con discos de cobertura y marca las conchas.|Deja levar 1 hora y hornea a 175 °C de 18 a 20 minutos.','12 conchas'],
+['Donas Glaseadas','Panes dulces',180,'Vida',
+'400 g de harina|7 g de levadura seca|160 ml de leche tibia|50 g de azúcar|1 huevo|50 g de mantequilla|1/2 cucharadita de sal|Aceite para freír|200 g de azúcar glas|3 cucharadas de leche para el glaseado',
+'Activa la levadura en la leche tibia.|Agrega los ingredientes de la masa y amasa 10 minutos.|Deja levar 1 hora.|Extiende a 1 cm, corta las donas y deja levar 30 minutos.|Fríe a 170 °C cerca de 1 minuto por lado, con cuidado.|Escurre y pasa por el glaseado de azúcar glas y leche.','12 donas'],
+['Churros con Chocolate','Panes dulces',50,'El Amor',
+'250 ml de agua|30 g de mantequilla|1 pizca de sal|150 g de harina|1 huevo|Aceite para freír|100 g de azúcar con canela|150 g de chocolate|200 ml de leche',
+'Hierve agua, mantequilla y sal.|Agrega la harina de golpe y mueve hasta formar una bola.|Deja entibiar e integra el huevo.|Coloca en una manga resistente con duya de estrella.|Fríe tiras a 175 °C hasta dorar; corta con tijeras y cuida las salpicaduras.|Revuelca en azúcar con canela.|Derrite el chocolate en la leche y sirve para acompañar.','20 churros'],
+['Crepas de Cajeta','Crepas',70,'Fuiste Tú',
+'150 g de harina|2 huevos|350 ml de leche|30 g de mantequilla derretida|1 pizca de sal|250 g de cajeta|80 ml de leche para la salsa|60 g de nuez',
+'Licúa harina, huevos, leche, mantequilla y sal.|Deja reposar 30 minutos.|Cocina capas delgadas en un sartén antiadherente, por ambos lados.|Calienta la cajeta con la leche.|Dobla las crepas en cuartos.|Báñalas con la salsa y agrega nuez.','10 crepas'],
+['Crepas de Fresa con Crema','Crepas',60,'Mi Novia Se Me Está Poniendo Vieja',
+'150 g de harina|2 huevos|350 ml de leche|30 g de mantequilla|1 cucharada de azúcar|400 g de fresas|40 g de azúcar para las fresas|200 ml de crema para batir',
+'Licúa harina, huevos, leche, mantequilla y azúcar.|Reposa la mezcla 30 minutos.|Cocina las crepas delgadas.|Macera las fresas rebanadas con azúcar.|Bate la crema bien fría.|Rellena con crema y fresas.','10 crepas'],
+['Helado de Vainilla sin Máquina','Helados y semifríos',380,'Te Quiero',
+'500 ml de crema para batir muy fría|1 lata de leche condensada|1 cucharada de vainilla|1 pizca de sal',
+'Enfría el tazón y las aspas.|Bate la crema hasta formar picos suaves.|Mezcla leche condensada, vainilla y sal.|Incorpora la crema en tres partes con movimientos envolventes.|Vierte en un recipiente y tapa.|Congela al menos 6 horas.','10 porciones'],
+['Semifrío de Café','Helados y semifríos',380,'Apnea',
+'400 ml de crema para batir|200 g de leche condensada|2 cucharadas de café soluble|2 cucharadas de agua caliente|80 g de galletas troceadas|50 g de chocolate picado',
+'Forra un molde para panqué con plástico.|Disuelve el café en el agua y enfría.|Bate la crema a picos suaves.|Mezcla leche condensada y café.|Incorpora crema, galletas y chocolate.|Vierte, tapa y congela al menos 6 horas.','8 porciones'],
+['Paletas de Yogur y Frutos Rojos','Helados y semifríos',380,'Lo Poco Que Tengo',
+'500 g de yogur griego|80 ml de miel|200 g de frutos rojos|1 cucharadita de vainilla|50 g de granola',
+'Mezcla yogur, miel y vainilla.|Machaca la mitad de la fruta.|Alterna yogur y fruta en los moldes.|Agrega granola en la base.|Coloca los palitos.|Congela al menos 6 horas.','8 paletas'],
+['Tiramisú sin Huevo','Flanes y cuchara',390,'Nada Es Como Tú',
+'250 g de queso mascarpone|300 ml de crema para batir|80 g de azúcar glas|1 cucharadita de vainilla|300 ml de café cargado y frío|200 g de soletas|2 cucharadas de cocoa',
+'Prepara el café y deja que se enfríe.|Bate crema, azúcar glas y vainilla a picos suaves.|Incorpora el mascarpone sin batir de más.|Remoja rápidamente las soletas en café.|Alterna dos capas de soletas y crema.|Refrigera al menos 6 horas y espolvorea cocoa al servir.','8 porciones'],
+['Volcán de Chocolate','Pasteles',35,'El Amor Que Me Tenía',
+'150 g de chocolate semiamargo|120 g de mantequilla|3 huevos|2 yemas|80 g de azúcar|50 g de harina|Mantequilla y cocoa para los moldes',
+'Precalienta el horno a 220 °C; engrasa 6 moldes y espolvorea cocoa.|Derrite chocolate y mantequilla.|Bate huevos, yemas y azúcar hasta espumar.|Integra el chocolate y luego la harina.|Llena los moldes tres cuartas partes.|Hornea de 10 a 12 minutos: orillas firmes y centro suave. Como el centro queda poco cocido, usa huevo pasteurizado.|Desmolda con cuidado y sirve de inmediato.','6 volcanes']
+];
+/* =====================================================================
+   PREPARACIÓN DETALLADA: [pasos, consejos, frase]
+   "|" separa elementos y un paso que empieza con "#" es título de etapa.
+   ===================================================================== */
+const DETALLE = {
+1:[
+'#1. Prepara la crema base|Deja el queso crema a temperatura ambiente unos 30 minutos para que no forme grumos.|Licúa el queso crema, la leche condensada y la leche evaporada hasta tener una mezcla lisa y sin grumos.|Agrega poco a poco el jugo de limón (o la vainilla) sin dejar de licuar, hasta que la mezcla espese ligeramente.|#2. Arma el avión · Opción A: cortar un pastel grande (más firme)|En un refractario grande, arma un pastel rectangular alternando capas de crema y de galletas. Termina con crema.|Refrigera al menos 4 horas (idealmente toda la noche) para que las galletas se ablanden y el pastel tome firmeza.|Desmolda sobre una charola larga y corta dos rectángulos de los costados; el centro será el cuerpo del avión (fuselaje).|Pega los recortes a los lados como alas y usa uno más pequeño atrás como cola.|#2. Arma el avión · Opción B: por piezas (sin desperdicio)|Sobre una charola plana o un cartón para pastel, coloca una hilera larga de 2 galletas de ancho para el cuerpo.|Pon una capa de crema encima y repite hasta tener de 5 a 6 capas de altura.|A los costados arma las alas, alargadas o ligeramente diagonales, de 3 a 4 capas, y atrás una torre pequeña para la cola.|Refrigera 4 horas para que todo se compacte.|#3. Decora el avión|Bate la crema chantilly bien fría y píntala con el colorante vegetal que prefieras.|Cubre todo el avión con una espátula y empareja las uniones entre el cuerpo, las alas y la cola.|Coloca galletas con relleno oscuro (tipo Oreo o Emperador) en los costados como ventanas.|Pon dos galletas redondas de chocolate debajo de las alas como llantas.|Haz al frente un triángulo de crema de otro color para la cabina del piloto.|Coloca barquillos de chocolate en la punta como hélice y en otros detalles.|Mantén el avión en el refrigerador hasta el momento de servir.',
+'Firmeza: no agregues líquido de más ni remojes las galletas en leche; la crema las suaviza sin que el avión pierda su forma.|Temperatura: conserva el pastel refrigerado hasta servirlo para que la crema batida no se derrita.|Si lo prefieres dulce, cambia el jugo de limón por 1 cucharada de vainilla.',
+'Que tus sueños despeguen tan alto como este avioncito, Amayrani.'],
+2:['#Preparación|Precalienta el horno a 175 °C. Engrasa dos moldes de 20 cm y cubre el fondo con papel para hornear.|En un tazón grande cierne la harina, la cocoa, el polvo para hornear y el bicarbonato; agrega el azúcar y mezcla.|#La masa|Haz un hueco al centro y añade huevos, leche y aceite.|Bate a velocidad media 2 minutos, raspando las orillas.|Vierte el café caliente en hilo a velocidad baja. La masa queda líquida y así debe ser.|#Horneado|Reparte en los dos moldes y hornea de 30 a 35 minutos, hasta que un palillo salga limpio.|Reposa 10 minutos, desmolda y deja enfriar por completo sobre una rejilla.|#Cobertura y armado|Pica el chocolate. Calienta la crema hasta que burbujee la orilla, viértela encima y espera 2 minutos.|Mezcla desde el centro hasta que brille y deja espesar.|Pon un pan, cubre con cobertura, coloca el segundo y baña el exterior.',
+'El café intensifica el chocolate sin que el pastel sepa mucho a café.|No cubras el pan tibio: la cobertura se escurre.','Eres como el buen chocolate: haces mejor cualquier día.'],
+3:['#El pan|Precalienta el horno a 175 °C y engrasa un molde de 23 x 33 cm.|Separa claras y yemas sin que caiga yema en las claras.|Bate las yemas con 150 g de azúcar hasta que estén pálidas y espesas; agrega la leche.|Cierne encima la harina con el polvo para hornear y mezcla suavemente.|Bate las claras y, cuando espumen, añade el resto del azúcar hasta formar picos firmes.|Intégralas en tres partes con movimientos envolventes.|Hornea de 25 a 30 minutos, hasta que esté dorado y regrese al tocarlo. Deja enfriar.|#El baño|Mezcla la leche condensada, la evaporada y la media crema.|Pica toda la superficie con un tenedor y vierte las leches poco a poco, esperando a que se absorban.|Refrigera al menos 2 horas.|#Decoración|Bate la crema fría con el azúcar glas hasta formar picos y cubre el pastel.',
+'Prepáralo un día antes: queda más jugoso.|Mantenlo siempre en refrigeración.','Que nunca te falten tres cosas: cariño, risas y pastel.'],
+4:['#Antes de empezar|Precalienta el horno a 175 °C. Engrasa y forra un molde de 23 cm.|Ralla la zanahoria fina y no la exprimas.|#La masa|Bate huevos, azúcar mascabado y aceite durante 2 minutos.|Cierne harina, canela, polvo para hornear y bicarbonato.|Incorpora los secos en dos partes, sin batir de más.|Añade la zanahoria y la nuez con espátula.|#Horneado|Vierte y hornea de 45 a 50 minutos, hasta que el palillo salga limpio.|Reposa 10 minutos, desmolda y enfría por completo.|#Betún|Bate el queso crema firme con la mantequilla suave.|Agrega el azúcar glas poco a poco, solo hasta que quede cremoso.|Cubre el pastel y decora con nuez.',
+'Usa zanahoria fresca para dar humedad.|Si el betún se afloja, refrigéralo 20 minutos.','Lo más dulce siempre se prepara con paciencia, como las buenas amistades.'],
+5:['#Antes de empezar|Precalienta el horno a 175 °C y forra un molde para panqué.|Lava los limones, ralla solo la parte verde o amarilla y exprímelos.|#La masa|Frota la ralladura con el azúcar para liberar el aroma.|Acrema con la mantequilla 3 minutos.|Agrega los huevos uno a uno, batiendo bien después de cada uno.|Alterna la harina cernida con polvo para hornear y la leche; empieza y termina con harina.|#Horneado y glaseado|Vierte y hornea de 45 a 55 minutos. Si se dora pronto, cúbrelo con aluminio.|Reposa 10 minutos y desmolda.|Mezcla el azúcar glas con jugo de limón, poco a poco, hasta que escurra despacio.|Glasea el panqué frío y deja secar.',
+'La parte blanca del limón amarga: no la ralles.|Envuelto, conserva mejor su humedad.','Hasta lo ácido de la vida se endulza con buena compañía.'],
+6:['#La mezcla|Precalienta el horno a 175 °C y engrasa un molde de 22 cm.|Desgrana el elote y mide 500 g.|Licúa el elote con la leche condensada hasta moler bien; puedes dejar un poco de textura.|Agrega huevos, mantequilla derretida tibia, vainilla y sal; licúa.|Añade el polvo para hornear y licúa unos segundos.|#Horneado|Vierte de inmediato en el molde.|Hornea de 45 a 55 minutos, hasta que el centro cuaje y la orilla se dore.|Comprueba con un palillo; puede salir húmedo, pero sin mezcla líquida.|Reposa 20 minutos antes de desmoldar.',
+'El elote fresco y tierno da el mejor sabor.|Sírvelo tibio, solo o con un poco de crema.','Las cosas sencillas, compartidas contigo, saben a hogar.'],
+7:['#Antes de empezar|Precalienta el horno a 175 °C; engrasa y forra dos moldes de 20 cm.|#La masa|Cierne harina, cocoa y bicarbonato; agrega el azúcar.|En otro tazón bate huevos, aceite, buttermilk, colorante, vinagre y vainilla.|Une los líquidos con los secos en dos partes.|Mezcla solo hasta que el color sea parejo.|#Horneado|Reparte la masa y golpea suavemente los moldes para sacar el aire.|Hornea de 30 a 35 minutos.|Reposa 10 minutos, desmolda y enfría por completo.|#Betún y armado|Bate la mantequilla suave, agrega el queso crema firme y después el azúcar glas.|Empareja los panes y guarda los recortes.|Rellena, apila y cubre. Decora con las migas.|Refrigera 30 minutos para que se asiente.',
+'Sin buttermilk: 240 ml de leche menos 1 cucharada, más 1 cucharada de jugo de limón; reposa 10 minutos.|No batas de más el queso crema.','El rojo es para celebrar el corazón tan grande que tienes.'],
+8:['#La base|Mezcla harina, azúcar glas y mantequilla fría en cubos hasta que parezca arena.|Agrega el huevo y une sin amasar de más; envuelve y refrigera 30 minutos.|Extiende, forra un molde de 24 cm y pica el fondo.|Hornea a 180 °C de 20 a 25 minutos, hasta dorar. Enfría.|#Crema pastelera|Calienta la leche sin que se derrame.|Bate yemas, azúcar y fécula hasta quitar grumos.|Vierte la leche caliente en hilo, batiendo sin parar.|Regresa a la olla y mueve a fuego medio hasta que hierva suavemente 1 minuto y espese.|Añade vainilla, cubre con plástico tocando la superficie y refrigera hasta enfriar.|#Armado|Rellena la base. Lava, seca y rebana la fruta; acomódala encima.|Barniza con la mermelada tibia.',
+'Seca bien la fruta para que no suelte agua.|Arma la tarta el mismo día que la sirvas.','Tu vida merece tantos colores como esta tarta.'],
+9:['#La base|Precalienta el horno a 175 °C.|Mezcla la galleta molida con la mantequilla hasta que parezca arena mojada.|Presiona en un molde de 23 cm, en fondo y orillas, con la base de un vaso.|Hornea 8 minutos y enfría.|#El relleno|Rueda los limones, ralla un poco y exprime 120 ml de jugo.|Licúa leche condensada, leche evaporada y queso crema.|Con la licuadora encendida, agrega el jugo en hilo hasta que espese.|#Armado|Vierte sobre la base fría y empareja.|Refrigera al menos 3 horas, hasta que esté firme.|Decora con ralladura.',
+'Usa jugo recién exprimido.|Corta con un cuchillo limpio para rebanadas parejas.','Contigo hasta los limones se vuelven postre.'],
+10:['#La masa|Mezcla harina y sal; incorpora la mantequilla fría hasta ver trocitos como chícharos.|Agrega el agua helada poco a poco hasta que una.|Divide en dos discos, envuelve y refrigera 30 minutos.|#El relleno|Pela, quita el centro y rebana las manzanas parejo.|Mézclalas con azúcar, fécula, canela y limón.|#Armado|Precalienta el horno a 200 °C.|Extiende un disco y forra un molde de 23 cm.|Acomoda las manzanas formando un montículo.|Cubre con el segundo disco, sella la orilla y haz cortes para el vapor.|Barniza con huevo batido.|#Horneado|Coloca una charola debajo. Hornea 20 minutos a 200 °C.|Baja a 175 °C y hornea de 35 a 40 minutos, hasta que burbujee y dore.|Deja reposar antes de cortar para que espese.',
+'Si la orilla se dora pronto, protégela con aluminio.|Mantén fría la mantequilla: así la masa queda hojaldrada.','El aroma de este pay es como tu compañía: reconforta.'],
+11:['#La base|Precalienta el horno a 175 °C. Mezcla galleta y mantequilla y presiona en un molde de 23 cm.|Hornea 8 minutos y baja a 160 °C.|#El relleno|Licúa queso crema, leche condensada y vainilla.|Agrega los huevos y licúa solo hasta integrar.|Vierte sobre la base y golpea suavemente para sacar burbujas.|Hornea de 40 a 45 minutos, hasta que el centro tiemble apenas.|#La salsa|Cocina zarzamoras, azúcar y limón a fuego medio-bajo 12 minutos.|Mueve hasta que espese ligeramente y enfría.|#Final|Deja entibiar el pay, cubre con la salsa y refrigera al menos 2 horas.',
+'Puedes usar zarzamora congelada; cocínala un poco más.|No esperes a que el centro quede duro en el horno.','Dulce con un toque travieso, como nuestras mejores risas.'],
+12:['#Las bases|Mezcla harina, azúcar glas y mantequilla fría hasta formar migas.|Une con el huevo, envuelve y refrigera 30 minutos.|Extiende a 4 mm y forra 8 moldes pequeños.|Pica el fondo y refrigera 10 minutos.|Hornea a 180 °C de 15 a 18 minutos. Enfría.|#El ganache|Pica finamente el chocolate.|Calienta la crema hasta que burbujee la orilla y viértela sobre el chocolate.|Espera 2 minutos y mezcla desde el centro.|Agrega la mantequilla suave hasta que brille.|#Final|Llena las bases y refrigera 1 hora.|Añade sal en escamas al servir.',
+'Si el ganache se separa, agrega una cucharada de crema tibia y mezcla.|Sácalas 10 minutos antes de servir.','Pequeñas por fuera, enormes por dentro: como los mejores detalles.'],
+13:['#La base|Precalienta a 175 °C. Mezcla galleta y mantequilla y presiona en un molde desmontable de 23 cm.|Hornea 10 minutos, enfría y envuelve por fuera con aluminio. Baja a 160 °C.|#El relleno|Bate el queso suave con azúcar y fécula a velocidad baja.|Agrega los huevos uno a uno sin meter aire de más.|Incorpora la crema ácida y la vainilla.|Vierte y golpea suavemente el molde.|#Horneado|Hornea de 55 a 65 minutos; la orilla debe estar firme y el centro temblar un poco.|Apaga el horno y deja 1 hora con la puerta entreabierta.|Pasa un cuchillo por la orilla.|Enfría y refrigera al menos 5 horas antes de desmoldar.',
+'Todos los ingredientes a temperatura ambiente evitan grumos.|Enfriarlo lentamente ayuda a que no se agriete.','Lo bueno toma su tiempo, y celebrarte lo vale.'],
+14:['#La base|Mezcla galleta y mantequilla, presiona en un molde desmontable de 20 cm y refrigera.|#La grenetina|Espolvorea la grenetina sobre el agua y deja hidratar 5 minutos.|Derrítela 10 segundos en microondas o a baño María, sin hervir.|#El relleno|Lava y seca las fresas; haz puré la mitad.|Bate queso, azúcar y puré hasta que quede liso.|Mezcla una cucharada del relleno con la grenetina tibia, luego agrégala toda en hilo.|Bate la crema fría a picos suaves.|Incorpórala con movimientos envolventes.|#Final|Vierte, empareja y refrigera 4 horas.|Desmolda y decora con las fresas restantes.',
+'No hiervas la grenetina porque pierde fuerza.|Decora al final para que la fruta luzca fresca.','Fresco, rosa y alegre: un postre con tu sonrisa.'],
+15:['#Antes de empezar|Precalienta el horno a 220 °C.|Forra un molde de 23 cm con dos hojas de papel que sobresalgan.|#La mezcla|Bate queso y azúcar a velocidad baja hasta que quede liso.|Añade los huevos uno a uno.|Agrega crema y sal.|Cierne la harina, disuélvela con un poco de mezcla y regresa todo al tazón.|Cuela si ves grumos.|#Horneado|Vierte y golpea suavemente el molde.|Hornea de 40 a 45 minutos, hasta que esté muy dorado arriba y tiemble en el centro.|Enfría 1 hora a temperatura ambiente; bajará un poco.|Refrigera al menos 3 horas.',
+'El color tostado oscuro es parte de su sabor.|Sácalo 20 minutos antes de servir para una textura más cremosa.','No hace falta ser perfecto para ser extraordinario.'],
+16:['#La masa|Derrite la mantequilla y deja que se entibie.|Bátela con el azúcar mascabado y el blanco.|Agrega huevo, yema y vainilla hasta que se vea brillante.|Incorpora harina, bicarbonato y sal solo hasta unir.|Añade las chispas.|Refrigera 30 minutos.|#Horneado|Precalienta a 175 °C y forra las charolas.|Forma bolitas de unas 2 cucharadas, separadas 5 cm.|Hornea de 10 a 12 minutos: orillas doradas y centro suave.|Deja 5 minutos en la charola y pasa a una rejilla.',
+'Si la mantequilla está caliente, las galletas se extienden demasiado.|Pon algunas chispas encima antes de hornear.','Cada chispa es un buen momento que hemos compartido.'],
+17:['#La masa|Precalienta el horno a 175 °C y prepara las charolas.|Bate la manteca y el azúcar 3 minutos, hasta que esté ligera.|Agrega yema, jugo y ralladura.|Cierne la harina con el polvo para hornear.|Intégrala solo hasta formar la masa.|#Formado|Extiende entre dos papeles a 1 cm.|Corta discos y pásalos a la charola con una espátula.|Une los recortes con suavidad.|#Horneado|Hornea de 18 a 20 minutos, hasta que la base esté apenas dorada.|Deja entibiar; están frágiles.|Pasa por azúcar con cuidado.',
+'Amasar poco hace que se deshagan en la boca.|Guárdalos en un recipiente cerrado.','Suaves y llenos de aroma, como un abrazo de cumpleaños.'],
+18:['#La masa|Bate la mantequilla suave con el azúcar glas hasta que esté cremosa.|Agrega huevo y vainilla.|Incorpora harina y sal sin amasar de más.|Forma un disco, envuelve y refrigera 45 minutos.|#Formado|Precalienta a 175 °C.|Extiende sobre superficie enharinada a 5 mm.|Corta figuras y colócalas en charolas forradas.|Refrigera 10 minutos más para que conserven la forma.|#Horneado|Hornea de 10 a 12 minutos, hasta que las orillas doren.|Enfría en la charola 5 minutos y luego en rejilla.|Decora solo cuando estén frías.',
+'Hornea juntas las galletas del mismo tamaño.|Corta figuras de corazón o de estrella para el cumpleaños.','Dale a tu día la forma que más te haga feliz.'],
+19:['#La masa|Bate mantequilla suave y azúcar glas.|Agrega yemas y vainilla.|Cierne fécula, harina y polvo para hornear.|Intégralos sin amasar de más y refrigera 20 minutos.|#Horneado|Precalienta a 170 °C.|Extiende a 6 mm y corta 32 círculos.|Hornea de 10 a 12 minutos; deben quedar claros.|Enfría por completo antes de moverlos mucho.|#Armado|Pon cajeta en la mitad de las tapas.|Cubre con otra tapa y presiona suavemente.|Rueda las orillas en coco rallado.',
+'Usa cajeta espesa para que no escurra.|Al día siguiente quedan más suaves.','Una buena amistad es así: dos mitades unidas por algo muy dulce.'],
+20:['#Antes de empezar|Precalienta a 175 °C y forra un molde cuadrado de 20 cm.|#La mezcla|Derrite el chocolate con la mantequilla a baño María y deja entibiar.|Agrega el azúcar y bate 1 minuto.|Incorpora los huevos uno a uno y bate hasta que brille.|Cierne encima harina, cocoa y sal.|Mezcla con espátula solo hasta que desaparezca la harina.|Añade la nuez.|#Horneado|Vierte y empareja.|Hornea de 25 a 30 minutos; el palillo debe salir con migas húmedas, no con masa líquida.|Enfría en el molde y corta 16 cuadros.',
+'No los hornees de más.|Limpia el cuchillo entre cortes.','Intensos y memorables, como las noches de buena plática.'],
+21:['#La mezcla|Precalienta a 175 °C y forra un molde de 20 cm.|Derrite la mantequilla y deja entibiar.|Mézclala con el azúcar mascabado.|Agrega huevos y vainilla y bate hasta integrar.|Cierne la harina con el polvo para hornear.|Incorpora sin batir de más.|Añade el chocolate blanco troceado y la nuez.|#Horneado|Vierte y empareja con una espátula.|Hornea de 25 a 30 minutos, hasta que la orilla esté firme y el centro apenas suave.|Enfría por completo y corta 16 cuadros.',
+'Tuesta la nuez 5 minutos antes para resaltar su sabor.|Se firman al enfriar: no cortes antes.','Tu manera de ser tiene un brillo propio.'],
+22:['#El caramelo|Funde el azúcar a fuego bajo, inclinando la olla, hasta que sea color ámbar.|Viértelo en el molde y cubre el fondo. Quema mucho: hazlo con cuidado.|#La mezcla|Precalienta el horno a 170 °C.|Licúa las dos leches, queso crema, huevos y vainilla solo hasta integrar.|Reposa 5 minutos y retira la espuma.|Vierte sobre el caramelo firme y tapa con aluminio.|#Baño María|Coloca el molde en una charola y añade agua caliente hasta la mitad.|Hornea de 60 a 70 minutos, hasta que el centro tiemble como gelatina.|#Reposo|Retira del agua y enfría 30 minutos.|Refrigera al menos 3 horas.|Pasa un cuchillo por la orilla y voltea sobre un plato hondo.',
+'Si el caramelo se oscurece demasiado, sabrá amargo.|Refrigerarlo toda la noche facilita desmoldar.','Que siempre te envuelva lo dulce de la vida.'],
+23:['#El arroz|Enjuaga el arroz y escúrrelo.|Hierve el agua con la canela y la cáscara de limón, sin la parte blanca.|Agrega el arroz, baja el fuego y cuece de 15 a 18 minutos, hasta que casi se absorba el agua.|#La cremosidad|Retira la cáscara.|Añade la leche y mezcla.|Cocina a fuego bajo 20 minutos, moviendo para que no se pegue.|Incorpora leche condensada, vainilla y pasas.|Cocina 10 minutos más.|#Servicio|Retira cuando aún esté algo caldoso: espesará al enfriar.|Sirve con canela molida.',
+'Si queda muy espeso, agrega un chorrito de leche.|Refrigéralo tapado en cuanto se entibie.','Un clásico que, como tú, nunca deja de alegrar.'],
+24:['#La infusión|Aparta 1 taza de leche fría.|Calienta el resto con la canela a fuego medio sin que se derrame.|#La mezcla|Disuelve la fécula en la leche fría.|Bate las yemas con el azúcar.|Agrega la mezcla de fécula.|Vierte un cucharón de leche caliente en hilo sobre las yemas, batiendo, y repite.|#Cocción|Regresa todo a la olla.|Mueve sin parar a fuego medio-bajo, raspando el fondo.|Cuando hierva suavemente, cocina 1 minuto hasta que espese.|#Final|Retira la canela y añade la vainilla.|Reparte, cubre tocando la superficie y refrigera 2 horas.',
+'Si salen grumos, cuela o licúa en caliente con la tapa ligeramente abierta.|Sírvelas con canela o galleta María.','La dulzura verdadera es suave y se queda en la memoria.'],
+25:['#La leche|Hierve a fuego bajo la leche con azúcar y canela 15 minutos, moviendo.|Retira y deja entibiar bien.|#La mezcla|Precalienta a 180 °C.|Bate los huevos sin hacer mucha espuma.|Agrega la leche tibia en hilo sin dejar de mover.|Añade la vainilla y cuela.|#Horneado|Reparte en 8 moldes aptos para horno.|Colócalos en una charola con agua caliente a media altura.|Hornea de 40 a 50 minutos, hasta que cuajen.|Si no doraron, ponlas brevemente bajo el asador, vigilando y solo si el molde lo resiste.|Enfría y refrigera 2 horas.',
+'La leche debe estar tibia para no cocer el huevo.|La superficie tostada es su sello.','Con ese toque doradito, como los recuerdos más bonitos.'],
+26:['#Hidratar|Espolvorea la grenetina sobre el agua fría y espera 5 minutos.|#La crema|Calienta crema, leche y azúcar hasta que el azúcar se disuelva, sin hervir.|Retira del fuego.|Agrega la grenetina y mueve hasta disolverla.|Añade la vainilla.|Cuela y reparte en 6 vasos.|Deja entibiar y refrigera 4 horas.|#La salsa|Cocina los frutos rojos con el azúcar a fuego bajo 10 minutos.|Machaca una parte y deja otra entera.|Enfría por completo.|Corona cada vaso al servir.',
+'Pon los vasos inclinados en un molde para panqué si quieres capas diagonales.|Espera a que cuaje antes de poner la salsa.','Delicada por fuera y llena de carácter por dentro.'],
+27:['#El chocolate|Pica el chocolate en trozos pequeños.|Derrítelo con la leche a baño María, sin que el tazón toque el agua.|Mezcla hasta que esté liso y deja entibiar.|#La crema|Enfría el tazón y las aspas.|Bate la crema con azúcar glas y vainilla hasta picos suaves.|#La unión|Mezcla un tercio de la crema con el chocolate para aligerarlo.|Agrega el resto en dos partes.|Envuelve desde el fondo, girando el tazón.|#Reposo|Reparte en 6 copas.|Refrigera al menos 2 horas.|Decora al servir.',
+'Chocolate caliente derrite la crema: debe estar apenas tibio.|No batas la crema demasiado dura.','Ligera como tus risas e intensa como tu cariño.'],
+28:['#Hidratar|Pon la grenetina en el agua 5 minutos y derrítela sin hervir.|#La base de mango|Pela el mango y mide 500 g de pulpa.|Licúala con leche condensada y limón.|Mezcla un poco del puré con la grenetina tibia.|Regrésala a la licuadora y mezcla bien.|#La crema|Bate la crema fría a picos suaves.|Agrega un tercio al mango y mezcla.|Incorpora el resto con movimientos envolventes.|#Reposo|Reparte en 8 vasos.|Refrigera 3 horas.|Decora con mango en cubos.',
+'El mango maduro aporta más dulzor.|Prueba el puré y ajusta el limón antes de añadir la crema.','Que tu año nuevo sea tan brillante como un mango maduro.'],
+29:['#La crema|Exprime 120 ml de jugo de limón sin semillas.|Licúa la leche condensada y la evaporada.|Agrega el jugo en hilo y licúa hasta que espese.|#Armado|Cubre el fondo de un molde con una capa delgada de crema.|Acomoda galletas, partiéndolas para cubrir huecos.|Cubre con crema.|Repite las capas hasta terminar.|La última debe ser de crema.|#Reposo|Tapa y refrigera 4 horas o toda la noche.|Decora con ralladura al servir.',
+'No remojes las galletas: la crema lo hará.|Un molde con plástico facilita desmoldar.','Fácil de querer desde la primera cucharada, igual que tú.'],
+30:['#La masa|Mezcla leche tibia (no caliente), levadura y una cucharada del azúcar; espera 10 minutos hasta que espume.|Agrega harina, el resto del azúcar, huevo y sal.|Amasa 5 minutos, añade la mantequilla y amasa 8 más, hasta que esté elástica.|Pon en un tazón engrasado, tapa y deja doblar, cerca de 1 hora.|#El relleno|Mezcla mascabado y canela.|Extiende la masa en un rectángulo de unos 30 x 45 cm.|Unta la mantequilla y reparte el azúcar con canela.|#Formado|Enrolla por el lado largo y corta 12 piezas con hilo o cuchillo filoso.|Acomoda en un molde engrasado y deja levar 40 minutos.|#Horneado y betún|Hornea a 180 °C de 22 a 25 minutos.|Bate el queso crema con el azúcar glas.|Cubre los roles tibios.',
+'Los tiempos de levado cambian con el clima: guíate por el volumen.|En días de calor yucateco puede levar más rápido.','Todo lo bueno crece con calidez y paciencia.'],
+31:['#La masa|Activa la levadura en la leche tibia con una pizca de azúcar 10 minutos.|Agrega harina, huevos, azúcar y sal.|Amasa 10 minutos.|Añade la mantequilla poco a poco y amasa hasta que esté elástica.|Tapa y deja doblar, cerca de 90 minutos.|#La cobertura|Mezcla 100 g de harina, 100 g de azúcar glas, 100 g de manteca y la vainilla.|Divide en 12 bolitas.|#Formado|Divide la masa en 12, bolea y coloca en charolas separadas.|Aplana cada bolita de cobertura entre plásticos y cubre los bollos.|Marca líneas curvas sin cortar la masa.|Deja levar 1 hora.|#Horneado|Hornea a 175 °C de 18 a 20 minutos.',
+'Engrásate ligeramente las manos si la masa se pega.|Para conchas de chocolate, cambia 15 g de harina de la cobertura por cocoa.','Que no falten el café, el pan dulce y la buena plática.'],
+32:['#La masa|Activa la levadura en la leche tibia 10 minutos.|Agrega harina, azúcar, huevo, mantequilla y sal.|Amasa 10 minutos hasta que esté suave.|Tapa y deja levar 1 hora.|#Formado|Extiende a 1 cm.|Corta las donas y su centro.|Pon cada una en un cuadrito de papel y deja levar 30 minutos.|#El glaseado|Mezcla el azúcar glas con la leche hasta que quede liso.|#Freído|Usa una olla honda con aceite sin pasar de la mitad.|Calienta a 170 °C y mide con termómetro.|Fríe pocas piezas, cerca de 1 minuto por lado.|Escurre, deja entibiar un poco y glasea.',
+'Nunca dejes el aceite solo ni acerques agua.|Si doran muy rápido, baja el fuego para que no queden crudas.','Que la vida siempre te dé vueltas dulces.'],
+33:['#La masa|Hierve el agua con mantequilla y sal.|Baja el fuego y agrega la harina de golpe.|Mueve con fuerza 1 a 2 minutos, hasta que se despegue de la olla.|Deja entibiar 5 minutos.|Integra el huevo hasta obtener una masa lisa.|Pásala a una manga resistente con duya de estrella, sin dejar burbujas de aire.|#Freído|Calienta suficiente aceite en olla honda a 175 °C.|Forma tiras cortas y córtalas con tijeras.|Fríe pocas a la vez, volteando hasta que doren parejo. Cuida las salpicaduras.|Escurre y revuelca en azúcar con canela.|#El chocolate|Calienta la leche, agrega el chocolate y bate hasta espesar ligeramente.',
+'Usa duya de estrella: ayuda a que se cuezan parejo.|El aire atrapado en la masa puede hacer que el churro reviente: sácalo bien de la manga.','Calientitos y compartidos, así saben mejor las celebraciones.'],
+34:['#La mezcla|Licúa leche, huevos, harina, mantequilla y sal.|Reposa 30 minutos y mezcla suavemente.|#Las crepas|Calienta un sartén antiadherente a fuego medio y engrasa apenas.|Vierte un poco de mezcla y gira para cubrir el fondo.|Cocina cerca de 1 minuto, hasta que la orilla se despegue.|Voltea y cocina 30 segundos.|Apílalas tapadas para que no se sequen.|#La cajeta|Calienta la cajeta con la leche a fuego bajo, moviendo.|Tuesta ligeramente la nuez.|#Montaje|Dobla las crepas en cuartos.|Báñalas y agrega la nuez.',
+'La primera crepa sirve para ajustar el fuego.|Si la mezcla está muy espesa, añade un poco de leche.','Dobla las penas y desdobla las alegrías.'],
+35:['#La mezcla|Licúa leche, huevos, harina, mantequilla derretida y azúcar.|Reposa 30 minutos.|#Las fresas|Lava, seca y rebana las fresas.|Mézclalas con el azúcar y deja reposar en el refrigerador.|#Las crepas|Calienta el sartén antiadherente y engrasa ligeramente.|Vierte poca mezcla y gira.|Cocina 1 minuto, voltea y cocina 30 segundos.|Deja enfriar.|#Montaje|Bate la crema bien fría hasta formar picos suaves.|Escurre un poco las fresas.|Rellena con crema y fresas, dobla y decora.',
+'Rellena las crepas ya frías para que la crema no se derrita.|Guarda el jugo de las fresas como salsa.','Los años solo hacen más entrañables a las personas que queremos.'],
+36:['#Antes de empezar|Enfría el tazón y las aspas 15 minutos.|Mete también al congelador el recipiente donde guardarás el helado.|#La mezcla|Mezcla leche condensada, vainilla y sal.|Bate la crema muy fría hasta picos suaves.|Añade un tercio de la crema a la leche condensada.|Incorpora el resto en dos partes con movimientos envolventes.|#Congelado|Vierte en el recipiente frío.|Cubre con plástico pegado a la superficie y tapa.|Congela al menos 6 horas.|Deja 5 minutos fuera antes de servir.',
+'Agrega galleta, chocolate o cajeta antes de congelar.|No batas la crema hasta que se corte.','Que nada derrita tus ganas de celebrar.'],
+37:['#Antes de empezar|Forra un molde para panqué con plástico, dejando sobrante.|Disuelve el café en el agua caliente y enfría.|Trocea las galletas y pica el chocolate.|#La mezcla|Bate la crema fría a picos suaves.|Mezcla la leche condensada con el café frío.|Une con un tercio de la crema.|Incorpora el resto suavemente.|Añade galletas y chocolate.|#Congelado|Vierte, empareja y cubre.|Congela al menos 6 horas.|Desmolda, deja reposar 5 minutos y rebana.',
+'Pasa el cuchillo por agua caliente y sécalo antes de cortar.|Usa café descafeinado si lo servirás de noche.','Un café contigo siempre vale la pena.'],
+38:['#La base|Mezcla yogur, miel y vainilla.|Prueba y ajusta el dulzor.|#La fruta|Lava y seca los frutos rojos.|Machaca la mitad y deja el resto en trozos.|#Armado|Alterna cucharadas de yogur y fruta en 8 moldes.|Pasa un palillo para crear un efecto marmoleado.|Golpea suavemente para sacar el aire.|Agrega granola arriba, que será la base al desmoldar.|Coloca los palitos.|#Congelado|Congela al menos 6 horas.|Para desmoldar, pasa el molde unos segundos por agua tibia.',
+'El yogur entero da paletas más cremosas.|Si quieres granola crujiente, pégala justo antes de comer.','Frescura y color para un año lleno de buenos ratos.'],
+39:['#Preparativos|Prepara el café cargado y enfríalo por completo.|Enfría la crema y el tazón.|#La crema|Bate la crema con azúcar glas y vainilla a picos suaves.|Suaviza el mascarpone con una espátula.|Incorpóralo en la crema, mezclando o batiendo muy poco.|#Armado|Pasa cada soleta por el café 1 segundo por lado.|Forma una capa en el molde.|Cubre con la mitad de la crema.|Repite con otra capa de soletas y el resto de la crema.|#Reposo|Tapa y refrigera al menos 6 horas.|Espolvorea cocoa con un colador al servir.',
+'No empapes las soletas o se desharán.|De un día para otro sabe mejor.','Que siempre tengas motivos para levantar el ánimo y sonreír.'],
+40:['#Los moldes|Engrasa muy bien 6 moldes individuales aptos para horno y espolvorea cocoa.|Precalienta a 220 °C.|#La mezcla|Derrite chocolate y mantequilla a baño María; deja entibiar.|Bate huevos, yemas y azúcar hasta que estén pálidos y espumosos.|Agrega el chocolate en hilo.|Cierne la harina encima e incorpórala suavemente.|Llena los moldes tres cuartas partes.|#Horneado|Coloca los moldes en una charola.|Hornea de 10 a 12 minutos: orillas firmes y centro tembloroso.|Reposa 1 minuto.|Pasa un cuchillo, voltea sobre un plato con cuidado y sirve de inmediato.',
+'Como el centro queda poco cocido, usa huevo pasteurizado.|Haz una prueba con un molde para conocer tu horno.','Que tu alegría estalle como el centro de este volcán.']
+};
+
+/* El postre 1 usa la receta yucateca */
+Object.assign(DATOS[0],{0:'Pastel de Galleta Yucateco (Avión)',2:330,
+4:'2 paquetes de galletas Marías o galletas rectangulares de vainilla|1 lata de leche condensada|1 lata de leche evaporada|1 queso crema (190 g) a temperatura ambiente|Jugo de 4 o 5 limones (o 1 cucharada de vainilla si lo prefieres dulce)|Decoración: crema batida (chantilly)|Colorante vegetal azul, rojo o amarillo|Galletas redondas tipo Oreo o Emperador para llantas y ventanas|Barquillos de chocolate para la hélice y detalles',
+6:'Para compartir en fiesta'});
+
+// Opcional: foto real de un postre. Ejemplo: {1:'fotos/01.jpg'}. Si falla, queda la ilustración.
+const FOTOS = {};
+
+const POSTRES = DATOS.map((d,i)=>({id:i+1,nombre:d[0],cat:d[1],min:d[2],cancion:d[3],ing:d[4].split('|'),pasos:DETALLE[i+1][0].split('|'),consejos:DETALLE[i+1][1].split('|'),frase:DETALLE[i+1][2],rinde:d[6]}));
+
+const esc = t => t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plano = t => t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const dos = n => String(n).padStart(2,'0');
+const hhmm = m => `${dos(Math.floor(m/60))}:${dos(m%60)}`;
+const reloj = s => `${dos(Math.floor(s/3600))}:${dos(Math.floor(s/60)%60)}:${dos(s%60)}`;
+const legible = m => m<60 ? `${m} min` : `${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;
+
+/* ===== Ilustraciones SVG por categoría ===== */
+function ilustracion(p){
+  if(p.id===1) return `<svg viewBox="0 0 200 140" aria-hidden="true"><rect width="200" height="140" fill="#F6E7D4"/><ellipse cx="100" cy="120" rx="82" ry="10" fill="#D4A373"/><g fill="#E5989B" stroke="#4A3525" stroke-width="2"><path d="M86 68 62 22h22l36 46ZM86 82 62 126h22l36-44Z"/><path d="M42 68 28 46h16l20 22Z"/><rect x="34" y="62" width="132" height="28" rx="14"/></g><g fill="#4A3525"><circle cx="78" cy="75" r="5"/><circle cx="96" cy="75" r="5"/><circle cx="114" cy="75" r="5"/></g><path d="M140 65q20 1 24 12h-24Z" fill="#FDF8F5"/><path d="M170 56v40" stroke="#8C5E45" stroke-width="6" stroke-linecap="round"/></svg>`;
+  const tonos=['#E5989B','#D4A373','#8C5E45','#F2C879','#C96F7A'], c=tonos[p.id%5], k='#4A3525', w='#FDF8F5';
+  const f={
+    'Pasteles':`<rect x="55" y="62" width="90" height="48" rx="6" fill="${c}"/><path d="M55 70q11 20 22 0 11 20 23 0 11 20 23 0 11 20 22 0v-8H55Z" fill="${w}"/><rect x="55" y="88" width="90" height="6" fill="${k}"/><circle cx="100" cy="55" r="8" fill="#B8434F"/>`,
+    'Tartas y pays':`<path d="M45 75h110l-14 35H59Z" fill="#D4A373"/><ellipse cx="100" cy="75" rx="55" ry="15" fill="${c}" stroke="${k}" stroke-width="3"/><g fill="${w}"><circle cx="80" cy="73" r="6"/><circle cx="101" cy="78" r="6"/><circle cx="121" cy="72" r="6"/></g>`,
+    'Cheesecakes':`<path d="M50 66 150 52v44L50 112Z" fill="#F5DFA8"/><path d="M50 66 112 38l38 14Z" fill="${c}"/><path d="M50 112 150 96v10L50 122Z" fill="#8C5E45"/>`,
+    'Galletas':`<g fill="#D4A373" stroke="#8C5E45" stroke-width="3"><circle cx="78" cy="82" r="32"/><circle cx="125" cy="72" r="32"/></g><g fill="${k}"><circle cx="68" cy="72" r="5"/><circle cx="87" cy="94" r="5"/><circle cx="118" cy="60" r="5"/><circle cx="139" cy="79" r="5"/><circle cx="115" cy="87" r="4"/></g>`,
+    'Brownies':`<g fill="#6B4430" stroke="${k}" stroke-width="3"><rect x="48" y="76" width="52" height="34" rx="5"/><rect x="104" y="76" width="52" height="34" rx="5"/><rect x="76" y="40" width="52" height="34" rx="5"/></g><path d="M82 52l12-4 8 8 17-6" fill="none" stroke="${c}" stroke-width="4"/>`,
+    'Flanes y cuchara':`<path d="M68 55h64l16 52H52Z" fill="#F2C879"/><path d="M68 55h64l4 14q-9 18-16 0-10 24-20 2-8 14-18-1-9 14-18-3Z" fill="#9A5526"/><ellipse cx="100" cy="109" rx="68" ry="9" fill="${c}"/>`,
+    'Mousses':`<path d="M64 64h72q-3 38-36 40-33-2-36-40Z" fill="${c}"/><path d="M100 104v18m-24 2h48" stroke="${k}" stroke-width="5"/><path d="M70 64q5-24 24-14 9-24 24 0 18-6 13 14Z" fill="#FFF3DF"/><circle cx="106" cy="36" r="7" fill="#B8434F"/>`,
+    'Panes dulces':`<path d="M45 100q0-58 55-58t55 58q-55 24-110 0Z" fill="#D4A373"/><path d="M100 80q12-2 8 9-14 14-27-3-6-24 24-23 33 8 18 38" fill="none" stroke="#8C5E45" stroke-width="6" stroke-linecap="round"/>`,
+    'Crepas':`<path d="M42 105 100 38l58 67q-58 26-116 0Z" fill="#EFC784" stroke="#8C5E45" stroke-width="3"/><path d="M68 91q16-22 29-3t35-8" fill="none" stroke="${k}" stroke-width="6" stroke-linecap="round"/><circle cx="101" cy="68" r="8" fill="${c}"/>`,
+    'Helados y semifríos':`<path d="M75 78h50l-25 55Z" fill="#D4A373"/><circle cx="86" cy="66" r="22" fill="${c}"/><circle cx="114" cy="66" r="22" fill="#F5DFA8"/><circle cx="100" cy="43" r="21" fill="#8C5E45"/>`
+  }[p.cat];
+  return `<svg viewBox="0 0 200 140" aria-hidden="true"><rect width="200" height="140" fill="#F6E7D4"/><circle cx="100" cy="76" r="62" fill="#fff" opacity=".45"/>${f}</svg>`;
+}
+
+/* La lista debe reflejar los archivos disponibles en la carpeta music. */
+const CANCIONES = [
+  'A Ti.mp3',
+  'Acompañame a estar solo - Ricardo Arjona - Letra.mp3',
+  'Apnea - Ricardo Arjona (Letra).mp3',
+  'Arjona - Puente (Sencillo Oficial con Letra).mp3',
+  'Como duele - Ricardo Arjona - Letra.mp3',
+  'Dime que no- Ricardo Arjona (Letra).mp3',
+  'El Amor - Ricardo Arjona ; Letra.mp3',
+  'El amor que me tenia- Ricardo Arjona (Letra).mp3',
+  'Ella y el - Ricardo Arjona - Lyrics Letra.mp3',
+  'Lo Mejor De Lo Peor Ricardo Arjona (INDEPENDIENTE).mp3',
+  'Lo Poco Que Tengo - Ricardo Arjona (video lyrics).mp3',
+  'Minutos - Ricardo Arjona - Letra.mp3',
+  'QUIERO - Ricardo Arjona (Letra).mp3',
+  'Ricardo Arjona - A Cara o Cruz (Cover Audio).mp3',
+  'Ricardo Arjona - Cuándo (Video).mp3',
+  'Ricardo Arjona - Desnuda (Cover Audio).mp3',
+  'Ricardo Arjona - Me Enseñaste (Cover Audio).mp3',
+  'Ricardo Arjona - Mentiroso (Cover Audio).mp3',
+  'Ricardo Arjona - Mesías (Cover Audio).mp3',
+  'Ricardo Arjona - Mi Novia Se Me Está Poniendo Vieja ( Lyrisc Letra).mp3',
+  'Ricardo Arjona - Mojado (Letra).mp3',
+  'Ricardo Arjona - Mujeres.mp3',
+  'Ricardo Arjona - Nada es como tú.mp3',
+  'Ricardo Arjona - Pinguinos en la cama(LETRAS).mp3',
+  'Ricardo Arjona - Primera Vez (Simplemente Lo Mejor).mp3',
+  'Ricardo Arjona - Quién (LETRA).mp3',
+  'Ricardo Arjona - Si el Norte Fuera el Sur (Cover Audio).mp3',
+  'Ricardo Arjona - Te Conozco (Video Oficial).mp3',
+  'Ricardo Arjona - Tocando Fondo (Letra).mp3',
+  'Ricardo Arjona - Tu Reputación (Cover Audio).mp3',
+  'Ricardo Arjona - VIDA LETRA.mp3',
+  'Ricardo Arjona De vez en mes.mp3',
+  'Ricardo Arjona ft. Gaby Moreno - Fuiste Tú - Letra.mp3',
+  'Ricardo Arjona y Grupo Firme - Amor Factura (Video Oficial) @ArjonaOficial @GrupoFirmeOficial.mp3',
+  'Ricardo Arjona — El Problema [Letra].mp3',
+  'Ricardo Arjona- Dame- Letra.mp3',
+  'Ricardo Arjona-Duele verte- con letra.mp3',
+  'Señora de las cuatro décadas _Ricardo Arjona - Lyrics Letra.mp3',
+  'Sin Ti Sin Mi Ricardo Arjona.mp3',
+  'TE ENAMORASTE DE TI- Ricardo Arjona. Letra.mp3',
+  'Te quiero - Ricardo Arjona (con letra).mp3'
+];
+const TITULOS_CANCIONES = [
+  'A Ti',
+  'Acompáñame a estar solo',
+  'Apnea',
+  'Puente',
+  'Como duele',
+  'Dime que no',
+  'El Amor',
+  'El amor que me tenia',
+  'Ella y el',
+  'Lo Mejor De Lo Peor',
+  'Lo Poco Que Tengo',
+  'Minutos',
+  'QUIERO',
+  'A Cara o Cruz',
+  'Cuándo',
+  'Desnuda',
+  'Me Enseñaste',
+  'Mentiroso',
+  'Mesías',
+  'Mi Novia Se Me Está Poniendo Vieja',
+  'Mojado',
+  'Mujeres',
+  'Nada es como tú',
+  'Pingüinos en la cama',
+  'Primera Vez',
+  'Quién',
+  'Si el Norte Fuera el Sur',
+  'Te Conozco',
+  'Tocando Fondo',
+  'Tu Reputación',
+  'VIDA',
+  'De vez en mes',
+  'Fuiste Tú',
+  'Amor Factura',
+  'El Problema',
+  'Dame',
+  'Duele verte',
+  'Señora de las cuatro décadas',
+  'Sin Ti Sin Mí',
+  'TE ENAMORASTE DE TI',
+  'Te quiero'
+];
+const ORDEN_LISTA_CANCIONES = [0,1,2,3,4,5,6,7,8,9,10,11,12,34,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,35,31,32,33,36,37,38,39,40];
+const CANCION_INICIAL = 'A Ti.mp3';
+const REPETICIONES = [1,3,5];
+const audio = $('#audio');
+let indiceCancion=CANCIONES.indexOf(CANCION_INICIAL), actual=null, repeticionesIndex=0, reproduccionesRestantes=1;
+const aviso = t => $('#musica-estado').textContent=t;
+function dibujarListaCanciones(filtro=''){
+  const lista=$('#lista-canciones'), consulta=normalizar(filtro);
+  lista.replaceChildren();
+  ORDEN_LISTA_CANCIONES.forEach(indice=>{
+    const nombre=TITULOS_CANCIONES[indice];
+    if(consulta&&!normalizar(nombre).includes(consulta)) return;
+    const boton=document.createElement('button');
+    boton.type='button';
+    boton.className='pista';
+    boton.textContent=nombre;
+    boton.setAttribute('aria-pressed',String(indice===indiceCancion));
+    boton.addEventListener('click',()=>{
+      actual=null;
+      cargarCancion(indice,'Lista completa de canciones');
+    });
+    lista.appendChild(boton);
+  });
+}
+
+function girarVinilo(si){
+  sonando=si;
+  $('#play').textContent=si?'❚❚':'▶';
+  $('#play').setAttribute('aria-label',si?'Pausar':'Reproducir');
+  $('#play').title=si?'Pausar':'Reproducir';
+}
+const normalizar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function encontrarCancion(titulo){
+  const clave=normalizar(titulo);
+  const exacta=CANCIONES.findIndex(archivo=>normalizar(archivo.replace(/\.mp3$/i,''))===clave);
+  return exacta>=0?exacta:CANCIONES.findIndex(archivo=>normalizar(archivo.replace(/\.mp3$/i,'')).includes(clave));
+}
+function reproducirAudio(){
+  audio.play().then(()=>aviso('♫ Sonando')).catch(error=>{
+    if(error.name==='AbortError') return;
+    girarVinilo(false);
+    aviso(error.name==='NotAllowedError'
+      ? 'El navegador bloqueó el inicio automático. Toca ▶ para escuchar.'
+      : 'No se pudo iniciar la canción. Comprueba que el archivo esté en la carpeta music.');
+  });
+}
+function cargarCancion(indice,etiqueta){
+  indiceCancion=(indice+CANCIONES.length)%CANCIONES.length;
+  const archivo=CANCIONES[indiceCancion];
+  audio.pause();
+  audio.src=`music/${encodeURIComponent(archivo)}`;
+  audio.load();
+  reproduccionesRestantes=REPETICIONES[repeticionesIndex];
+  dibujarListaCanciones($('#buscar-cancion').value);
+  document.querySelectorAll('.postre').forEach(el=>el.classList.toggle('activo',actual&&+el.dataset.id===actual.id));
+  aviso('Cargando canción…');
+  reproducirAudio();
+}
+function ponerCancion(p,etiqueta){
+  actual=p;
+  const indice=encontrarCancion(p.cancion);
+  cargarCancion(indice<0?CANCIONES.indexOf(CANCION_INICIAL):indice,etiqueta||`#${p.id} · ${p.nombre}`);
+}
+function pausar(){ audio.pause(); }
+function alternar(){
+  audio.paused?reproducirAudio():pausar();
+}
+function detener(){
+  audio.pause();
+  audio.currentTime=0;
+  reproduccionesRestantes=REPETICIONES[repeticionesIndex];
+}
+function cambiarCancion(){
+  actual=null;
+  cargarCancion(indiceCancion+1,'Siguiente canción de la carpeta music');
+}
+audio.addEventListener('play',()=>girarVinilo(true));
+audio.addEventListener('pause',()=>girarVinilo(false));
+audio.addEventListener('error',()=>{
+  girarVinilo(false);
+  aviso('No se pudo cargar este MP3. Revisa el nombre del archivo en la carpeta music.');
+});
+audio.addEventListener('ended',()=>{
+  if(reproduccionesRestantes>1){
+    reproduccionesRestantes--;
+    audio.currentTime=0;
+    reproducirAudio();
+  }else cambiarCancion();
+});
+$('#volver-a-escuchar').addEventListener('click',()=>{
+  reproduccionesRestantes=REPETICIONES[repeticionesIndex];
+  audio.currentTime=0;
+  reproducirAudio();
+});
+$('#repetir').addEventListener('click',()=>{
+  repeticionesIndex=(repeticionesIndex+1)%REPETICIONES.length;
+  const cantidad=REPETICIONES[repeticionesIndex];
+  const etiqueta=`Escuchar ${cantidad} ${cantidad===1?'vez':'veces'}`;
+  $('#repetir').setAttribute('aria-label',etiqueta);
+  $('#repetir').title=etiqueta;
+  reproduccionesRestantes=Math.max(1,cantidad-(audio.currentTime>0?1:0));
+  aviso(`Esta canción se reproducirá ${cantidad} ${cantidad===1?'vez':'veces'} y luego continuará la lista.`);
+});
+$('#siguiente').addEventListener('click',cambiarCancion);
+$('#buscar-cancion').addEventListener('input',e=>dibujarListaCanciones(e.target.value));
+dibujarListaCanciones();
+
+/* Agrupa los pasos por etapa */
+function etapas(lista){
+  let html='', abierto=false;
+  lista.forEach(x=>{
+    if(x[0]==='#'){ if(abierto) html+='</ol>'; html+=`<h5>${x.slice(1)}</h5><ol>`; abierto=true; }
+    else { if(!abierto){ html+='<ol>'; abierto=true; } html+=`<li>${x}</li>`; }
+  });
+  return html+'</ol>';
+}
+
+/* ===== Temporizadores (usan la hora real, no se atrasan en segundo plano) ===== */
+const tiempos = {};
+const tm = id => tiempos[id] ||= {base:0,desde:0};
+const segundos = p => { const t=tm(p.id); return Math.min(p.min*60, Math.floor((t.base+(t.desde?Date.now()-t.desde:0))/1000)); };
+function pintarTiempo(p){
+  const el=$(`#postre-${p.id}`), s=segundos(p), total=p.min*60, t=tm(p.id);
+  el.querySelector('.transcurrido').textContent=reloj(s);
+  el.querySelector('.restante').textContent=reloj(total-s);
+  el.querySelector('progress').value=s;
+  el.querySelector('.t-inicio').textContent = t.desde?'En marcha':(s?'Continuar':'Iniciar tiempo');
+  el.querySelector('.t-inicio').disabled = !!t.desde||s>=total;
+  el.querySelector('.t-pausa').disabled = !t.desde;
+}
+function accionTiempo(p,a){
+  const t=tm(p.id);
+  if(a==='inicio'&&!t.desde) t.desde=Date.now();
+  if(a==='pausa'&&t.desde){ t.base+=Date.now()-t.desde; t.desde=0; }
+  if(a==='reinicio'){ t.base=0; t.desde=0; $(`#postre-${p.id} .fin`).textContent=''; }
+  pintarTiempo(p);
+}
+setInterval(()=>POSTRES.forEach(p=>{
+  const t=tiempos[p.id]; if(!t||!t.desde) return;
+  if(segundos(p)>=p.min*60){ t.base=p.min*60000; t.desde=0; $(`#postre-${p.id} .fin`).textContent=`¡Tiempo cumplido! ${p.nombre}: revisa que esté en su punto.`; audioCtx(); tono(880,.6,.15,'sine'); }
+  pintarTiempo(p);
+}),500);
+
+/* ===== Recetario: pintado, buscador y filtros ===== */
+$('#lista').innerHTML=POSTRES.map(p=>`
+<article class="postre" id="postre-${p.id}" data-id="${p.id}" tabindex="-1">
+  <div class="foto" role="img" aria-label="Ilustración de ${esc(p.nombre)}">${ilustracion(p)}</div>
+  <div class="cuerpo">
+    <p class="etiqueta">N.º ${p.id} · ${p.cat} · ${p.rinde}</p>
+    <h3>${p.nombre}</h3>
+    <p><strong>Duración total: ${legible(p.min)}</strong><br>Inicio: 00:00 → Finalización: ${hhmm(p.min)}</p>
+    <p class="insignia">♫ ${p.cancion} · Ricardo Arjona</p>
+    <button class="boton iniciar">Iniciar este postre</button>
+    <details>
+      <summary>Ver receta y temporizador</summary>
+      <div class="crono">
+        <p>Avance <output class="transcurrido">00:00:00</output> de ${reloj(p.min*60)}<br>Falta <output class="restante">${reloj(p.min*60)}</output></p>
+        <progress max="${p.min*60}" value="0" aria-label="Avance de ${esc(p.nombre)}"></progress>
+        <div><button class="mini t-inicio" data-a="inicio">Iniciar tiempo</button> <button class="mini t-pausa" data-a="pausa" disabled>Pausa</button> <button class="mini" data-a="reinicio">Reiniciar</button></div>
+        <p class="fin" role="status"></p>
+      </div>
+      <h4>Ingredientes</h4><ul>${p.ing.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>Preparación paso a paso</h4>${etapas(p.pasos)}
+      <div class="consejos"><h4>Consejos</h4><ul>${p.consejos.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <p class="frase mano">“${p.frase}”</p>
+    </details>
+  </div>
+</article>`).join('');
+
+Object.entries(FOTOS).forEach(([id,src])=>{
+  const caja=$(`#postre-${id} .foto`), img=new Image();
+  img.alt=''; img.onload=()=>caja.replaceChildren(img); img.src=src;
+});
+$('#lista').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const p=POSTRES[b.closest('.postre').dataset.id-1];
+  if(b.classList.contains('iniciar')){
+    $(`#postre-${p.id} details`).open=true;
+    accionTiempo(p,'inicio'); ponerCancion(p);
+  } else accionTiempo(p,b.dataset.a);
+});
+let categoria='Todos';
+function filtrar(){
+  const q=plano($('#buscar').value.trim()); let n=0;
+  POSTRES.forEach(p=>{
+    const ver=(categoria==='Todos'||p.cat===categoria)&&plano([p.nombre,p.cancion,...p.ing].join(' ')).includes(q);
+    $(`#postre-${p.id}`).hidden=!ver; if(ver) n++;
+  });
+  $('#conteo').textContent=n?`${n} ${n===1?'postre':'postres'}`:'No hay postres con esa búsqueda.';
+}
+['Todos',...new Set(POSTRES.map(p=>p.cat))].forEach(c=>{
+  const b=document.createElement('button'); b.className='mini'; b.textContent=c; b.setAttribute('aria-pressed',c==='Todos');
+  b.onclick=()=>{ categoria=c; document.querySelectorAll('#filtros button').forEach(x=>x.setAttribute('aria-pressed',x===b)); filtrar(); };
+  $('#filtros').appendChild(b);
+});
+$('#buscar').addEventListener('input',filtrar);
+POSTRES.forEach(p=>$('#ir').add(new Option(`${p.id}. ${p.nombre}`,p.id)));
+$('#ir').addEventListener('change',e=>{
+  if(!e.target.value) return;
+  $('#buscar').value=''; $('#filtros button').click();
+  const el=$(`#postre-${e.target.value}`); el.querySelector('details').open=true;
+  el.scrollIntoView({behavior:'smooth'}); el.focus({preventScroll:true}); e.target.value='';
+});
+filtrar();
+
+$('#play').addEventListener('click',alternar);
+$('#stop').addEventListener('click',detener);
+cargarCancion(indiceCancion,'Canción de bienvenida');
+</script>
+</body>
+</html>
